@@ -541,7 +541,8 @@ export class FourDevice extends HTMLElement {
     const portrait = this.camera.aspect < 1;
     const room = portrait ? 1.16 : 1.25;
     // the case comes closer as its screen lights, and again beside the guide
-    const closer = Math.max((portrait ? 0.04 : 0.2) * on * (1 - this.shiftNow), 0.22 * this.shiftNow);
+    // (there only as far as its whole width still fits the left half)
+    const closer = Math.max((portrait ? 0.04 : 0.2) * on * (1 - this.shiftNow), 0.12 * this.shiftNow);
     const dist = ((fit * room) / Math.sin(Math.min(vFov, hFov) / 2)) * (1 - closer);
     this.camera.position.set(0, 0, dist);
     this.camera.lookAt(0, 0, 0);
