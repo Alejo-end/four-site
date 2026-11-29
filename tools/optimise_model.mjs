@@ -1,16 +1,16 @@
-// Turns the FreeCAD GLB of the handheld case into the web model and its parts list.
+// Turns the GLB of the case assembly, as it comes from FreeCAD, into the web model and its parts list.
 //
 //   node optimise_model.mjs <in.glb> <out.glb> <parts.json> <geometry.json> [debug.glb]
 //
 // Run by the private build script (tools/private, git ignored) from tools/work/npm, where the
-// pinned glTF-Transform packages are. DEVICE_NAME_RE holds the words no name in the GLB may contain.
+// pinned glTF-Transform packages are. DEVICE_NAME_RE, if set, holds the words no name in the GLB may contain.
+// geometry.json gives the lit area of the display (WINDOW, IN_D) and may name the board's groups (BOARD_GROUPS).
 const nameRe = process.env.DEVICE_NAME_RE ? new RegExp(process.env.DEVICE_NAME_RE, 'i') : null;
 // The CLI cannot simplify one subtree only, so this script uses the CLI's own library calls.
 //
 // What it does, in order:
 //  1. Joins each top-level part into one mesh per material. OCCT writes one primitive per CAD face.
-//     The KiCad board subtree (260 parts) collapses into three named groups: the PCB, the CM4
-//     module and the components.
+//     The board subtree collapses into a few named groups: the PCBs and the components.
 //  2. Simplifies the board only. A part under 3.5 mm (resistors, capacitors, small transistors)
 //     becomes one box per solid piece; the rest is simplified to an absolute error limit (0.1 mm).
 //     The case parts keep every triangle.
@@ -32,12 +32,11 @@ const [IN, OUT, PARTS, GEOMETRY, DEBUG] = process.argv.slice(2);
 if (!IN || !OUT || !PARTS || !GEOMETRY) throw new Error('usage: optimise_model.mjs in.glb out.glb parts.json geometry.json [debug.glb]');
 
 // Settings
-const BOARD = /^board-/;                    // the KiCad board's top-level node, "board-s90 1" at stage s90 (not Board_screw_*)
-const BOARD_GROUPS = [                      // first match wins; the names are the KiCad names
-  ['s90_PCB', (n) => /_PCB$/.test(n)],
-  ['CM4_module', (n) => /^CM4_module/.test(n)],
-  ['Components', () => true],
-];
+const BOARD = /^board-/;                    // the board's top-level node, "board-shieldxl" (not Board_screw_*)
+const G = JSON.parse(fs.readFileSync(GEOMETRY, 'utf8'));
+// The board's groups: [name, pattern for the names of the board's children]. First match wins.
+const BOARD_GROUPS = (G.BOARD_GROUPS || [['s90_PCB', '_PCB$'], ['CM4_module', '^CM4_module'], ['Components', '']])
+  .map(([g, re]) => [g, (n) => new RegExp(re).test(n)]);
 const BOARD_ERROR = Number(process.env.BOARD_ERROR_MM || 0.1) / 1000;   // metres: how far the simplified board may stray from the CAD surface
 const SMALL_PART = 3.5e-3;                  // metres: a board part this small (0402 to 1206, SOT-23 and the like) becomes boxes,
                                             // one per solid piece and colour (body, each termination, each lead)
@@ -46,11 +45,13 @@ const NORMAL_BITS = 10;
 const SCREEN = 'OLED_panel';
 const GROUP = [                             // parts.json groups, by node name
   ['shell', /^(Shell)$/],
-  ['bottom', /^Bottom_plate$/],
+  ['bottom', /^(Bottom_plate|Floor_screw_)/],
   ['battery_thermal', /^(Battery|Battery_foam|Thermal_pad|Heat_sheet|Heat_sheet_film)$/],
   ['board', BOARD],
   ['screen', /^(Screen_|OLED_panel)/],
   ['controls', /^(Knob_|Pointer_|Cap_|TRS_slider)/],
+  ['card', /^SD_card$/],
+  ['lid_screws', /^Lid_screw_/],
   ['lid', /^Clear_lid$/],
   ['mics', /^Mic_/],
   ['fasteners', /^(Foot_|Board_screw_|CM4_spacer_|CM4_screw_)/],
@@ -62,7 +63,6 @@ const io = new NodeIO()
   .registerDependencies({ 'meshopt.encoder': MeshoptEncoder, 'meshopt.decoder': MeshoptDecoder });
 const doc = await io.read(IN);
 const root = doc.getRoot();
-const G = JSON.parse(fs.readFileSync(GEOMETRY, 'utf8'));
 
 // --- small 4x4 helpers (column-major, as glTF) -------------------------------------------------
 const mul = (a, b) => {
