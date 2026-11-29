@@ -5,7 +5,8 @@
 //   device.shift = 0..1      slides the case to the left half (desktop guide)
 //   device.screen = canvas   the live screen texture (a <four-screen> canvas)
 //
-// The model is the case's CAD assembly (public/model/case.glb). The case's own
+// The model is the CAD assembly of the shieldXL snug case (public/model/case.glb):
+// a norns shield on a Raspberry Pi 4 in a printed tray and cover. The case's own
 // axes are read from its parts. It comes apart the way it is built: layers
 // stacked along the up axis with a gap between them, and it goes together
 // from the inside out, one layer at a time on each side of the board, so a
@@ -16,35 +17,40 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 
-// The layers, from the board outward. "board" never moves. Below the board:
-// the film and thermal pad, then the heat sheet (a cover draped over the
-// battery, open at the bottom), then the foam and the battery that go up into
-// it, then the bottom plate with its feet. Above: the screen module, the shell
-// (with its window and the slider), then the knobs and key caps. The order was
-// checked by casting rays along the up axis: no layer meets a part that is
-// already home on its way in.
-const BELOW = ["film", "sheet", "foam", "battery", "bottom"] as const;
+// The layers, from the board outward. "board" never moves: the Pi, the shield
+// with its jacks, and the printed rest of the display. Below it: the tray, with
+// its feet and the heads of the floor screws. Above it: the display, then the
+// cover (with its acrylic window), then the knobs, the key caps and the heads
+// of the lid screws. Every part of the case is drawn to drop straight in, so
+// each layer moves along the up axis only.
+const BELOW = ["bottom"] as const;
 const ABOVE = ["screen", "shell", "caps"] as const;
-type Layer = (typeof BELOW)[number] | (typeof ABOVE)[number] | "board" | "lid";
+type Layer = (typeof BELOW)[number] | (typeof ABOVE)[number] | "board" | "slider" | "card" | "lid";
 
 function layerOf(name: string): Layer {
-  if (/^Clear_lid/i.test(name)) return "lid";
-  if (/^(Thermal_pad|Heat_sheet_film)/i.test(name)) return "film";
-  if (/^Battery_foam/i.test(name)) return "foam";
-  if (/^Battery(?!_)/i.test(name)) return "battery";
-  if (/^Heat_sheet(?!_)/i.test(name)) return "sheet";
-  if (/^(Bottom_plate|Foot_)/i.test(name)) return "bottom";
+  if (/^(Clear_lid|Travel_lid)/i.test(name)) return "lid";
+  if (/^(Bottom_plate|Foot_|Floor_screw_)/i.test(name)) return "bottom";
   if (/^(OLED|Screen_(pcb|connector|flex|screw))/i.test(name)) return "screen";
-  if (/^(Shell|Screen_window|TRS_slider)/i.test(name)) return "shell";
-  if (/^(Knob_|Cap_)/i.test(name)) return "caps";
+  if (/^(Shell|Screen_window)/i.test(name)) return "shell";
+  if (/^TRS_slider/i.test(name)) return "slider";
+  if (/^SD_card/i.test(name)) return "card";
+  if (/^(Knob_|Cap_|Lid_screw_)/i.test(name)) return "caps";
   return "board";
 }
 const GAP = 12; // mm of air between layers when apart
-// The bottom plate's back panel has holes that the board's connectors sit in,
-// so it cannot rise straight up: it rises 2 mm behind its place, then slides
-// forward onto the connectors. 2 mm clears them, and its corners still clear
-// the shell's back wall (both checked with rays along the paths).
-const BACK: Partial<Record<Layer, number>> = { bottom: 2 };
+// The slider for the TRS switch sits under the shield and over a connector of
+// the Pi, so it cannot come from above or below. It goes in as it does on the
+// bench: from the front, at its own height, onto the knob of the switch. It
+// is home before the cover starts down (the cover's wall closes over it).
+// The SD card goes in last, through its slot in the front wall of the tray.
+// So the tray is home at BELOW_END of the assembly, and the card follows.
+// back: mm toward the back when apart (negative is the front). window: the
+// part of the assembly in which it slides home.
+const BELOW_END = 0.84;
+const SIDE: Partial<Record<Layer, { back: number; window: [number, number] }>> = {
+  slider: { back: -24, window: [0.08, 0.32] },
+  card: { back: -22, window: [0.86, 1] },
+};
 
 const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const span = (p: number, a: number, b: number) => clamp((p - a) / (b - a));
@@ -70,7 +76,7 @@ type Part = {
   homeQ: THREE.Quaternion;
   jitter: THREE.Euler; // a small turn while apart, only for knobs and caps
   offset: number; // mm along the up axis when apart
-  back: number; // mm toward the back when apart, closed by a final slide
+  back: number; // mm toward the back when apart (a part that slides in from the side)
   lo: number; // its span along the up axis when home, mm
   hi: number;
   window: [number, number]; // the part of the assembly (0..1) in which its layer lands
@@ -243,7 +249,9 @@ export class FourDevice extends HTMLElement {
     let R = new THREE.Vector3(1, 0, 0), B = new THREE.Vector3(0, 0, -1);
     if (e1 && e2 && e3) {
       R = snap(e3.clone().sub(e2));
-      B = snap(e1.clone().sub(e2));
+      // E1 is behind E2 and far to its left: only the part across R says where the back is
+      const d = e1.clone().sub(e2);
+      B = snap(d.addScaledVector(R, -d.dot(R)));
     }
     const U = new THREE.Vector3().crossVectors(R, B);
     this.axes = { R, B, U };
@@ -309,12 +317,13 @@ export class FourDevice extends HTMLElement {
     }
     // together: inside out, one layer at a time on each side
     const windows = new Map<Layer, [number, number]>();
-    const order = (list: readonly Layer[]) => {
+    const order = (list: readonly Layer[], end = 1) => {
       const present = list.filter((l) => byLayer.has(l));
-      present.forEach((l, k) => windows.set(l, [k / present.length, (k + 1) / present.length]));
+      present.forEach((l, k) => windows.set(l, [(k / present.length) * end, ((k + 1) / present.length) * end]));
     };
-    order(BELOW);
+    order(BELOW, byLayer.has("card") ? BELOW_END : 1);
     order(ABOVE);
+    for (const [l, s] of Object.entries(SIDE) as [Layer, { back: number; window: [number, number] }][]) windows.set(l, s.window);
 
     let i = 0;
     for (const [layer, objs] of byLayer) {
@@ -332,7 +341,7 @@ export class FourDevice extends HTMLElement {
           homeQ: obj.quaternion.clone(),
           jitter: layer === "caps" ? new THREE.Euler(r(1.3) * 0.35, r(2.1) * 0.6, r(3.7) * 0.35) : new THREE.Euler(),
           offset: offset.get(layer) ?? 0,
-          back: BACK[layer] ?? 0,
+          back: SIDE[layer]?.back ?? 0,
           window: windows.get(layer) ?? [0, 0],
         });
       }
@@ -361,11 +370,16 @@ export class FourDevice extends HTMLElement {
   // materials chosen by part, over the CAD's own colours
   private material(obj: THREE.Object3D) {
     const name = obj.name;
-    const anod = new THREE.MeshPhysicalMaterial({ color: 0x25282d, metalness: 0.6, roughness: 0.52, clearcoat: 0.15, clearcoatRoughness: 0.6, envMapIntensity: 0.75 });
+    // printed PETG: a light grey cover on a dark tray, and the slider in orange
+    const petg = (color: number) => new THREE.MeshStandardMaterial({ color, metalness: 0, roughness: 0.74, envMapIntensity: 0.55 });
     const pick = (): THREE.Material | null => {
-      if (/^(Shell|Bottom_plate)/i.test(name)) return anod;
+      if (/^Shell/i.test(name)) return petg(0x7d7b74);
+      if (/^Bottom_plate/i.test(name)) return petg(0x3b3d43);
+      if (/^TRS_slider/i.test(name)) return petg(0xe8701f);
+      // the acrylic window, clear with a green tint
       if (/^Screen_window/i.test(name))
-        return new THREE.MeshPhysicalMaterial({ color: 0x0b0c0e, metalness: 0, roughness: 0.04, transparent: true, opacity: 0.22, envMapIntensity: 1.6, depthWrite: false });
+        return new THREE.MeshPhysicalMaterial({ color: 0x1d7a48, metalness: 0, roughness: 0.04, transparent: true, opacity: 0.1, envMapIntensity: 1.6, depthWrite: false });
+      if (/^(Lid_screw_|Floor_screw_)/i.test(name)) return new THREE.MeshStandardMaterial({ color: 0x2a2b2e, metalness: 0.85, roughness: 0.4 });
       if (/^OLED/i.test(name)) return new THREE.MeshStandardMaterial({ color: 0x050506, roughness: 0.35, metalness: 0.2 });
       if (/^Knob_/i.test(name)) return new THREE.MeshPhysicalMaterial({ color: 0x18191c, metalness: 0.35, roughness: 0.38, clearcoat: 0.4 });
       if (/^Pointer_/i.test(name)) return new THREE.MeshStandardMaterial({ color: 0xece6d8, roughness: 0.5 });
@@ -401,12 +415,39 @@ export class FourDevice extends HTMLElement {
     const gb = new THREE.Box3().setFromObject(glass);
     const hb = new THREE.Box3().setFromObject(host);
     const along = (b: THREE.Box3, v: THREE.Vector3) => Math.abs(b.getSize(new THREE.Vector3()).dot(v));
-    const w = along(gb, R) * 0.94;
-    const d = along(gb, B) * 0.92;
+    let w = along(gb, R) * 0.94;
+    let d = along(gb, B) * 0.92;
     // the top of the OLED along U, and the window's middle across it
     const ui = [U.x, U.y, U.z].findIndex((c) => c !== 0);
     const top = U.getComponent(ui) > 0 ? hb.max.getComponent(ui) : hb.min.getComponent(ui);
-    const centre = gb.getCenter(new THREE.Vector3()).setComponent(ui, top + U.getComponent(ui) * 0.06);
+    const centre = gb.getCenter(new THREE.Vector3());
+    // The model says where the picture is: the OLED's UVs run 0..1 over its lit
+    // area, u to the right and v from the back edge to the front. They are
+    // linear across the panel, so two far corners give the whole rectangle.
+    host.updateMatrixWorld(true);
+    const seen: { r: number; b: number; u: number; v: number }[] = [];
+    host.traverse((o) => {
+      const g = (o as THREE.Mesh).geometry as THREE.BufferGeometry | undefined;
+      const uv = g?.attributes.uv, pos = g?.attributes.position;
+      if (!uv || !pos) return;
+      const p = new THREE.Vector3();
+      for (let i = 0; i < pos.count; i++) {
+        p.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld);
+        seen.push({ r: p.dot(R), b: p.dot(B), u: uv.getX(i), v: uv.getY(i) });
+      }
+    });
+    // the front left corner and the back right corner
+    const uv0 = seen.reduce<(typeof seen)[number] | null>((a, s) => (!a || s.r + s.b < a.r + a.b ? s : a), null);
+    const uv1 = seen.reduce<(typeof seen)[number] | null>((a, s) => (!a || s.r + s.b > a.r + a.b ? s : a), null);
+    if (uv0 && uv1 && Math.abs(uv1.u - uv0.u) > 1e-3 && Math.abs(uv1.v - uv0.v) > 1e-3) {
+      const perU = (uv1.r - uv0.r) / (uv1.u - uv0.u); // mm along R for the whole picture
+      const perV = (uv1.b - uv0.b) / (uv1.v - uv0.v); // mm along B, negative: v grows to the front
+      w = Math.abs(perU);
+      d = Math.abs(perV);
+      const r = uv0.r + (0.5 - uv0.u) * perU, b = uv0.b + (0.5 - uv0.v) * perV;
+      centre.addScaledVector(R, r - centre.dot(R)).addScaledVector(B, b - centre.dot(B));
+    }
+    centre.setComponent(ui, top + U.getComponent(ui) * 0.06);
     const basis = new THREE.Matrix4().makeBasis(R, B, U);
     // world (mm) to the host part's own frame
     host.updateMatrixWorld(true);
@@ -457,10 +498,9 @@ export class FourDevice extends HTMLElement {
     let lowNow = Infinity, highNow = -Infinity;
     for (const part of this.parts) {
       const [w0, w1] = part.window;
-      // a part with a slide rises in the first three quarters of its window, then slides home
-      const wr = part.back ? w0 + (w1 - w0) * 0.75 : w1;
-      const k = part.offset ? land(span(asm, w0, wr)) : 1;
-      const slide = part.back ? easeInOut(span(asm, wr, w1)) : 1;
+      // a part that comes from the side stays at its height and slides home in its window
+      const k = part.offset ? land(span(asm, w0, w1)) : 1;
+      const slide = part.back ? land(span(asm, w0, w1)) : 1;
       const apart = 1 - k;
       part.obj.position
         .copy(part.home)
