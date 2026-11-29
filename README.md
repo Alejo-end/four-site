@@ -1,6 +1,6 @@
 # four-site
 
-The website of [four](https://github.com/Alejo-end/four), a live sampler for norns. The
+The website of [four](https://github.com/Alejo-end/four), a live sampler for norns. Its
 case assembles as you scroll, turns its screen to you and switches on. Then four is
 explained page by page, with its real screens.
 
@@ -24,9 +24,11 @@ npm run build      # the static site in dist/
 
 - `public/clips/` are rendered by four itself: `tools/clips.sh` runs
   `test/uisim/export_clips.lua` in the four repo (set `FOUR_DIR`).
-- `public/model/case.glb` is built from the case's CAD project, which is private, by a
-  local script kept out of this repository (`tools/private/`, git ignored). It runs FreeCAD,
-  then `tools/optimise_model.mjs` (glTF-Transform) and `tools/check_model.mjs`.
+- `public/model/case.glb` is the [shieldXL snug case](https://github.com/Alejo-end/shieldxl-case):
+  a printed tray and cover for a shieldXL norns shield on a Raspberry Pi 4. A local script kept
+  out of this repository (`tools/private/`, git ignored) reads the case's FreeCAD file and adds
+  knobs, feet and screw heads. Then `tools/optimise_model.mjs` (glTF-Transform) makes it small
+  and `tools/check_model.mjs` checks the part names and the screen area that the page needs.
 - `src/font.json` is four's pixel font: `FOUR_DIR=../mangler node tools/font.mjs`.
 
 ## Deploy
@@ -36,4 +38,6 @@ Pages. It sets `BASE` to the repository name.
 
 ## License
 
-GNU General Public License v3, like four.
+GNU General Public License v3, like four. The case model is a rework of the
+[shieldXL case by loopmasta](https://github.com/loopmasta/shieldXL-case) (GPL v3), for the
+[shieldXL](https://github.com/okyeron/shieldXL) by okyeron.

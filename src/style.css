@@ -1,5 +1,5 @@
-/* four: dark studio. The case's anodised grey sets the room, and the screen's
-   warm white is the only light colour on the page. */
+/* four: dark studio. The room is dark grey, and the screen's warm white is the
+   only light colour on the page. */
 :root {
   --sweep-in: #1c1e23;   /* the studio sweep behind the case */
   --sweep-out: #060708;
@@ -129,6 +129,19 @@ main { position: relative; z-index: 1; }
   padding: 11px 18px; border-radius: 8px; border: 0; background: var(--lit); color: #121214; font: inherit; font-weight: 600; cursor: pointer;
 }
 .fine { color: var(--mute); font-size: 0.85rem; }
+
+/* the case files: a parts list like the key legend, and one link */
+.case { margin: 48px 0 40px; padding-top: 40px; border-top: 1px solid var(--rule); }
+.parts { list-style: none; margin: 18px 0 20px; padding: 4px 16px; border-radius: 8px; background: rgb(0 0 0 / 0.28); box-shadow: inset 0 0 0 1px var(--rule); }
+.parts li { display: grid; grid-template-columns: 8.5rem 1fr; gap: 12px; padding: 10px 0; align-items: baseline; }
+.parts li + li { border-top: 1px solid var(--rule); }
+.parts b { font-weight: 600; color: var(--cap); }
+.parts span { font-size: 0.95rem; text-wrap: pretty; }
+.download {
+  display: inline-block; padding: 11px 18px; border-radius: 8px; background: var(--lit); color: #121214; font-weight: 600; text-decoration: none;
+}
+.download:hover { background: #fff8e6; }
+@media (max-width: 420px) { .parts li { grid-template-columns: 6.6rem 1fr; } }
 
 /* focus mode: the screen alone */
 dialog#focus {
