@@ -13,6 +13,11 @@
 // A clip change never cuts: the new clip waits until its sheet is decoded (the
 // old frame holds meanwhile), then the old frame crossfades into the new one
 // over XF frames, the way four's own screen fades (four frames over the greys).
+//
+// The sheets decode in a worker (clip-worker.ts). Where a worker cannot draw
+// (no OffscreenCanvas), the main thread decodes a few frames per task.
+// A click pauses and plays; a paused screen stays paused through page changes.
+// With reduced motion the screen shows each clip's first looping frame, still.
 
 export type Clip = {
   id: string;
@@ -51,25 +56,76 @@ export function clipIndex(): Promise<ClipIndex> {
   return indexPromise;
 }
 
+// the worker, made at the first decode; null once it has failed
+let worker: Worker | null | undefined;
+const waiting = new Map<string, { resolve: (l: Uint8Array) => void; reject: (e: Error) => void }>();
+function decodeWorker(): Worker | null {
+  if (worker !== undefined) return worker;
+  if (typeof Worker === "undefined" || typeof OffscreenCanvas === "undefined" || typeof createImageBitmap === "undefined") {
+    return (worker = null);
+  }
+  try {
+    worker = new Worker(new URL("./clip-worker.ts", import.meta.url), { type: "module" });
+  } catch {
+    return (worker = null);
+  }
+  worker.onmessage = (e: MessageEvent<{ id: string; levels?: Uint8Array; error?: string }>) => {
+    const w = waiting.get(e.data.id);
+    if (!w) return;
+    waiting.delete(e.data.id);
+    if (e.data.levels) w.resolve(e.data.levels);
+    else w.reject(new Error(e.data.error));
+  };
+  // a worker that cannot start: every clip it holds decodes on the main thread
+  worker.onerror = () => {
+    worker = null;
+    for (const [id] of waiting) levelCache.delete(id);
+    const left = [...waiting.values()];
+    waiting.clear();
+    for (const w of left) w.reject(new Error("worker"));
+  };
+  return worker;
+}
+
+const nextTask = () => new Promise<void>((r) => setTimeout(r, 0));
+
+// the main thread's decode, a band of frames per task
+async function decodeHere(url: string): Promise<Uint8Array> {
+  const img = new Image();
+  img.src = url;
+  await img.decode();
+  const w = img.naturalWidth;
+  const h = img.naturalHeight;
+  const c = document.createElement("canvas");
+  c.width = w;
+  c.height = h;
+  const g = c.getContext("2d", { willReadFrequently: true })!;
+  g.drawImage(img, 0, 0);
+  const out = new Uint8Array(w * h);
+  const BAND = H * 8;
+  for (let y = 0; y < h; y += BAND) {
+    await nextTask();
+    const rows = Math.min(BAND, h - y);
+    const px = g.getImageData(0, y, w, rows).data;
+    for (let i = 0, j = y * w; i < px.length; i += 4, j++) out[j] = Math.min(15, Math.round(px[i] / 17));
+  }
+  return out;
+}
+
 function loadLevels(clip: Clip): Promise<Uint8Array> {
   let p = levelCache.get(clip.id);
   if (!p) {
-    p = new Promise<Uint8Array>((resolve, reject) => {
-      const img = new Image();
-      img.decoding = "async";
-      img.onload = () => {
-        const c = document.createElement("canvas");
-        c.width = img.naturalWidth;
-        c.height = img.naturalHeight;
-        const g = c.getContext("2d", { willReadFrequently: true })!;
-        g.drawImage(img, 0, 0);
-        const px = g.getImageData(0, 0, c.width, c.height).data;
-        const out = new Uint8Array(c.width * c.height);
-        for (let i = 0, j = 0; j < out.length; i += 4, j++) out[j] = Math.min(15, Math.round(px[i] / 17));
-        resolve(out);
-      };
-      img.onerror = () => reject(new Error(`clip ${clip.id}: ${clip.file}`));
-      img.src = `${base()}${clip.file}`;
+    const url = new URL(`${base()}${clip.file}`, location.href).href;
+    const wk = decodeWorker();
+    p = wk
+      ? new Promise<Uint8Array>((resolve, reject) => {
+          waiting.set(clip.id, { resolve, reject });
+          wk.postMessage({ id: clip.id, url });
+        }).catch(() => decodeHere(url))
+      : decodeHere(url);
+    p = p.catch((e) => {
+      levelCache.delete(clip.id);
+      throw new Error(`clip ${clip.id}: ${clip.file} (${e})`);
     });
     levelCache.set(clip.id, p);
   }
@@ -87,6 +143,11 @@ function tick(now: number) {
 
 const reduceMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+// a hidden tab runs no frames: its screens start again from the time they show
+document.addEventListener("visibilitychange", () => {
+  for (const s of screens) s.resetClock();
+});
+
 export class FourScreen extends HTMLElement {
   static observedAttributes = ["clip"];
   readonly canvas: HTMLCanvasElement;
@@ -100,11 +161,14 @@ export class FourScreen extends HTMLElement {
   private last = 0;
   private fps = 15;
   private playing = true;
+  private userPaused = false; // a click paused it: only a click plays it again
+  private ended = false; // a clip with no loop holds its last frame
   private playlist: string[] = [];
   private listPos = 0;
   private loops = 0;
   private want = 0; // the newest clip request wins
   private advancing = false; // a playlist is loading its next clip
+  private asked = false; // a page asked for a clip that is not in yet
   private shown = new Uint8Array(W * H); // the levels on the screen now
   private from = new Uint8Array(W * H); // the frame a crossfade leaves
   private xf = 0; // crossfade frames still to paint
@@ -136,7 +200,12 @@ export class FourScreen extends HTMLElement {
       this.toggleAttribute("data-fine", e.contentRect.width / W >= 4);
     }).observe(this);
     if (reduceMotion()) this.playing = false;
-    this.addEventListener("click", () => (this.playing ? this.pause() : this.play()));
+    this.addEventListener("click", () => {
+      if (reduceMotion()) return;
+      this.userPaused = this.playing;
+      if (this.playing) this.pause();
+      else this.play();
+    });
   }
 
   connectedCallback() {
@@ -160,33 +229,48 @@ export class FourScreen extends HTMLElement {
   }
 
   /** Play one clip: its intro once, then its loop. */
-  async setClip(id: string, keepList = false) {
-    if (!keepList) this.playlist = [];
+  setClip(id: string) {
+    return this.load(id, [], 0, false);
+  }
+
+  /** Play several clips in turn, each for loopsPerClip loops. */
+  setPlaylist(ids: string[]) {
+    return this.load(ids[0], ids.length > 1 ? ids : [], 0, false);
+  }
+
+  // The playlist and its place change when the clip lands, not before: until
+  // then the old clip and its list play on. While a page's clip is on its way
+  // the old list does not step, so it cannot take the page's place.
+  private async load(id: string, list: string[], pos: number, advance: boolean) {
     const ticket = ++this.want;
-    const index = await clipIndex();
-    const clip = index.clips.find((c) => c.id === id);
-    if (!clip) throw new Error(`no clip ${id}`);
-    const levels = await loadLevels(clip);
+    if (!advance) this.asked = true;
+    let clip: Clip | undefined;
+    let levels: Uint8Array;
+    try {
+      const index = await clipIndex();
+      this.fps = index.fps;
+      clip = index.clips.find((c) => c.id === id);
+      if (!clip) throw new Error(`no clip ${id}`);
+      levels = await loadLevels(clip);
+    } finally {
+      if (ticket === this.want) this.asked = false;
+    }
     if (ticket !== this.want) return;
-    this.fps = index.fps;
+    this.playlist = list;
+    this.listPos = pos;
     this.clip = clip;
     this.levels = levels;
     this.frame = -1;
     this.acc = 0;
     this.loops = 0;
-    if (this.painted && this.playing && !reduceMotion()) {
+    this.ended = false;
+    const still = !this.playing || reduceMotion();
+    if (this.painted && !still) {
       this.from.set(this.shown);
       this.xf = XF;
     }
-    this.paint(reduceMotion() ? Math.min(clip.loop_start, clip.frames - 1) : 0);
-  }
-
-  /** Play several clips in turn, each for loopsPerClip loops. */
-  setPlaylist(ids: string[]) {
-    if (ids.length === 1) return this.setClip(ids[0]);
-    this.playlist = ids;
-    this.listPos = 0;
-    return this.setClip(ids[0], true);
+    // a still screen shows the clip's first looping frame, past the page pop
+    this.paint(still ? Math.min(clip.loop_start, clip.frames - 1) : 0);
   }
 
   /** Load clips ahead of time, so a section change shows its first frame at once. */
@@ -196,12 +280,19 @@ export class FourScreen extends HTMLElement {
     );
   }
 
+  /** Play, unless a click paused the screen or the reader asks for less motion. */
   play() {
+    if (this.userPaused || reduceMotion()) return;
     this.playing = true;
     this.last = 0;
   }
   pause() {
     this.playing = false;
+  }
+  /** The next frame counts its time from now. */
+  resetClock() {
+    this.last = 0;
+    this.acc = 0;
   }
 
   step(now: number) {
@@ -211,11 +302,13 @@ export class FourScreen extends HTMLElement {
       return;
     }
     if (!this.last) this.last = now;
-    this.acc += (now - this.last) / 1000;
-    this.last = now;
     const dt = 1 / this.fps;
-    if (this.acc < dt) return;
-    const n = Math.min(4, Math.floor(this.acc / dt));
+    // a stall (a hidden tab, a long task) never fast-forwards: at most one
+    // frame is owed, and the clip goes on from where it stood
+    this.acc = Math.min(this.acc + (now - this.last) / 1000, dt * 1.5);
+    this.last = now;
+    if (this.ended || this.acc < dt) return;
+    const n = Math.floor(this.acc / dt);
     this.acc -= n * dt;
     let f = this.frame;
     const { frames, loop_start } = this.clip;
@@ -223,19 +316,23 @@ export class FourScreen extends HTMLElement {
       f++;
       if (f >= frames) {
         this.loops++;
-        if (this.playlist.length > 1 && this.loops >= this.loopsPerClip) {
+        if (this.playlist.length > 1 && this.loops >= this.loopsPerClip && !this.asked) {
           // hold the last frame until the next clip is in: one request, not one each frame
           if (!this.advancing) {
             this.advancing = true;
-            this.listPos = (this.listPos + 1) % this.playlist.length;
-            this.setClip(this.playlist[this.listPos], true).finally(() => (this.advancing = false));
+            const pos = (this.listPos + 1) % this.playlist.length;
+            this.load(this.playlist[pos], this.playlist, pos, true).finally(() => (this.advancing = false));
           }
           return;
         }
         f = loop_start < frames ? loop_start : frames - 1;
         if (loop_start >= frames) {
-          this.playing = false; // a clip with no loop holds its last frame
+          // a clip with no loop holds its last frame, still playing, so the
+          // next clip crossfades from it
+          this.ended = true;
+          this.paint(f);
           this.dispatchEvent(new Event("ended"));
+          return;
         }
       }
     }

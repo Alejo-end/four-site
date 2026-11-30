@@ -17,6 +17,9 @@ ScrollTrigger.config({ ignoreMobileResize: true });
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const desktop = matchMedia("(min-width: 960px)");
 if (reduce) document.documentElement.classList.add("reduce");
+// work that can wait for the browser to be idle
+const idle = (f: () => void) =>
+  ((window as any).requestIdleCallback ? (window as any).requestIdleCallback(f, { timeout: 2000 }) : setTimeout(f, 200));
 
 // ---- the guide, built from the page list -------------------------------
 const pagesEl = document.querySelector<HTMLElement>("#pages")!;
@@ -88,14 +91,18 @@ const setShift = (v: number) => {
   want.shift = v;
   if (device) device.shift = v;
 };
-const deviceReady = import("./four-device").then(async () => {
-  await customElements.whenDefined("four-device");
-  device = deviceEl as FourDevice;
-  device.screen = screen.canvas;
-  device.progress = want.progress;
-  device.shift = want.shift;
-  return device.ready;
-});
+// the chunk is preloaded from the page's head (vite.config.ts). If it cannot
+// load, the poster stands in for the case, as without WebGL
+const deviceReady = import("./four-device")
+  .then(async () => {
+    await customElements.whenDefined("four-device");
+    device = deviceEl as FourDevice;
+    device.screen = screen.canvas;
+    device.progress = want.progress;
+    device.shift = want.shift;
+    return device.ready;
+  })
+  .catch(() => document.documentElement.classList.add("no-webgl"));
 screen.addEventListener("frame", () => device?.screenChanged());
 
 // ---- smooth scroll -------------------------------------------------------
@@ -113,10 +120,11 @@ let activePage: HTMLElement | null = null;
 function power(on: boolean) {
   if (on === powered) return;
   powered = on;
-  // the opening plays on the way down to the guide, never over a page of it
+  // the opening plays on the way down to the guide, never over a page of it.
+  // With reduced motion the screen shows the take, still
   if (on && !activePage) {
-    screen.setClip("intro").then(() => screen.play());
-    FourScreen.preload(["take"]).catch(() => {});
+    screen.setClip(reduce ? "take" : "intro").then(() => screen.play());
+    idle(() => FourScreen.preload(["take"]).catch(() => {}));
   }
 }
 screen.addEventListener("ended", () => {
@@ -236,8 +244,6 @@ copy.addEventListener("click", async () => {
 // clips: the opening and the take as soon as the case is in, the rest one at a
 // time while the browser is idle, and only once the guide comes near, so the
 // first scroll of the page never waits on a decode
-const idle = (f: () => void) =>
-  ((window as any).requestIdleCallback ? (window as any).requestIdleCallback(f, { timeout: 2000 }) : setTimeout(f, 200));
 deviceReady.then(() => idle(() => FourScreen.preload(["intro", "take"]).catch(() => {})));
 const later = [...new Set([...PAGES, ...VOICES, ...AUTOMATA].flatMap((p) => p.clips))];
 const nearGuide = new IntersectionObserver(

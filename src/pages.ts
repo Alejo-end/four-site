@@ -25,7 +25,7 @@ export const PAGES: Page[] = [
       { key: "E3", word: "END", says: "Move the end." },
     ],
     shift:
-      "Hold K1 and E2 slides the whole loop along the take. E3 picks the source of the next take: IN (the line input), another track, or MIX, the tracks together before the limiter, without the tape loop.",
+      "Hold K1 and E2 slides the whole loop along the take. E3 picks the source of the next take: IN (the line input), another track, or MIX: everything the engine plays (the tracks, the delay and reverb returns, the dry input's share), after the engine's level and before the limiter. The tape is not in it.",
     picture:
       "The take's waveform, with the loop between its brackets. The box at the top left names the source. While you record, the flag writes the take, the seconds count at the top right and two thin lines at the bottom show your input level.",
     clips: ["take"],
@@ -129,7 +129,7 @@ export const PAGES: Page[] = [
     does: "The shared room. Like the delay, it only hears the tracks that send to it.",
     keys: [
       { key: "K2", word: "WASH", says: "Stretch the decay to nearly forever." },
-      { key: "K3", word: "BLOOM", says: "More shimmer. The tail climbs in octaves. Hold K3 and turn E2 to send the track into the reverb. With nothing sent, the page says NO SEND - K3+E2." },
+      { key: "K3", word: "BLOOM", says: "More shimmer. The tail climbs in octaves. Hold K3 and turn E2 to send the track into the reverb. With the reverb up and nothing sent, the page says NO SEND - K3+E2." },
       { key: "E2", word: "WET", says: "How loud the tail is. The first turn up from zero also sends the track in focus at half." },
       { key: "E3", word: "DECAY", says: "How long it rings." },
     ],
@@ -281,7 +281,7 @@ export const AUTOMATA: Machine[] = [
     id: "m-autosample",
     name: "AUTOSAMPLE",
     text: "Turns other gear into a multisample. four plays every note of a range out of a MIDI port, records what comes back on the input into one take, and cuts each note on its attack. A MIDI keyboard then plays the take, each key from the nearest sampled note. Not yet tried with gear.",
-    clips: ["take"],
+    clips: ["take", "pads"],
   },
 ];
 
