@@ -78,8 +78,9 @@ function decodeWorker(): Worker | null {
   };
   // a worker that cannot start: every clip it holds decodes on the main thread
   worker.onerror = () => {
+    // each waiting clip falls back to decodeHere through its own catch, and
+    // its cached promise then holds that result
     worker = null;
-    for (const [id] of waiting) levelCache.delete(id);
     const left = [...waiting.values()];
     waiting.clear();
     for (const w of left) w.reject(new Error("worker"));
@@ -142,6 +143,12 @@ function tick(now: number) {
 }
 
 const reduceMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// A still screen shows the clip's first looping frame, except where that frame
+// says little: the take's loop starts on the empty page, so its still is the
+// take just landed (frame 125 of the clip rendered on 2026-11-30, checked by eye).
+// Render the clips again and this number must be checked again.
+const STILL: Record<string, number> = { take: 125 };
 
 // a hidden tab runs no frames: its screens start again from the time they show
 document.addEventListener("visibilitychange", () => {
@@ -269,8 +276,10 @@ export class FourScreen extends HTMLElement {
       this.from.set(this.shown);
       this.xf = XF;
     }
-    // a still screen shows the clip's first looping frame, past the page pop
-    this.paint(still ? Math.min(clip.loop_start, clip.frames - 1) : 0);
+    // a still screen shows the clip's first looping frame, past the page pop,
+    // or the frame STILL names for it
+    const rest = STILL[clip.id] ?? clip.loop_start;
+    this.paint(still ? Math.min(rest, clip.frames - 1) : 0);
   }
 
   /** Load clips ahead of time, so a section change shows its first frame at once. */
@@ -321,7 +330,11 @@ export class FourScreen extends HTMLElement {
           if (!this.advancing) {
             this.advancing = true;
             const pos = (this.listPos + 1) % this.playlist.length;
-            this.load(this.playlist[pos], this.playlist, pos, true).finally(() => (this.advancing = false));
+            // a clip that fails to load counts as played: this one loops on and the
+            // next try waits for another round, never one request a frame
+            this.load(this.playlist[pos], this.playlist, pos, true)
+              .catch(() => (this.loops = 0))
+              .finally(() => (this.advancing = false));
           }
           return;
         }

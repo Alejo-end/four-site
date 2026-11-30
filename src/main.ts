@@ -123,13 +123,13 @@ function power(on: boolean) {
   // the opening plays on the way down to the guide, never over a page of it.
   // With reduced motion the screen shows the take, still
   if (on && !activePage) {
-    screen.setClip(reduce ? "take" : "intro").then(() => screen.play());
+    screen.setClip(reduce ? "take" : "intro").then(() => screen.play(), () => {});
     idle(() => FourScreen.preload(["take"]).catch(() => {}));
   }
 }
 screen.addEventListener("ended", () => {
   // after the opening, the stage shows a take being recorded
-  if (powered && !activePage) screen.setClip("take").then(() => screen.play());
+  if (powered && !activePage) screen.setClip("take").then(() => screen.play(), () => {});
 });
 
 if (reduce) {
@@ -191,8 +191,8 @@ const io = new IntersectionObserver(
       activePage = el;
       el.setAttribute("aria-current", "true");
       const clips = el.dataset.clips!.split(" ");
-      screen.setPlaylist(clips)?.then(() => screen.play());
-      focusScreen.setPlaylist(clips);
+      screen.setPlaylist(clips)?.then(() => screen.play(), () => {});
+      focusScreen.setPlaylist(clips)?.catch(() => {});
       // decode the clips of the pages on both sides while this one is read,
       // so a switch either way has nothing to wait for
       for (const sib of [el.nextElementSibling, el.previousElementSibling]) {
@@ -252,7 +252,7 @@ const nearGuide = new IntersectionObserver(
     nearGuide.disconnect();
     const next = () => {
       const id = later.shift();
-      if (id) idle(() => FourScreen.preload([id]).finally(next));
+      if (id) idle(() => FourScreen.preload([id]).catch(() => {}).finally(next));
     };
     next();
   },
