@@ -15,7 +15,6 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
-import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 
 // texels for each screen pixel on the case (see `set screen`)
 const SUB = 8;
@@ -67,10 +66,37 @@ const P_ASM: [number, number] = [0.06, 0.58];
 const P_TURN: [number, number] = [0.5, 0.82];
 const P_ON: [number, number] = [0.8, 0.92];
 
+// The key light's place: above and to the left for the hero, and nearer the camera once
+// the case faces you, so the knobs' shadows stay short on the lid
+const KEY_HERO = new THREE.Vector3(-160, 300, 200);
+const KEY_FACE = new THREE.Vector3(-130, 160, 350);
+
 // scratch objects for the frame loop: it allocates nothing, so a phone never pauses to collect
 const _q = new THREE.Quaternion();
 const _q2 = new THREE.Quaternion();
 const _e = new THREE.Euler();
+
+// The studio the case reflects: a dark room with a large soft box overhead, two tall strip
+// lights behind, and a dim card in front. The strips put a thin bright line on every
+// chamfer that faces them, which is what makes the printed edges read crisp; the dark
+// room keeps the large faces matte and the screen the brightest thing in view.
+function studio(): THREE.Scene {
+  const s = new THREE.Scene();
+  const room = new THREE.Mesh(new THREE.BoxGeometry(100, 60, 100), new THREE.MeshBasicMaterial({ color: 0x0d0e10, side: THREE.BackSide }));
+  room.position.y = 20;
+  s.add(room);
+  const panel = (w: number, h: number, k: number, x: number, y: number, z: number, tint = 0xffffff) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(tint).multiplyScalar(k), side: THREE.DoubleSide }));
+    m.position.set(x, y, z);
+    m.lookAt(0, 0, 0);
+    s.add(m);
+  };
+  panel(44, 30, 2.4, -8, 44, 16, 0xfff3e6); // the soft box, above and a little to the front left
+  panel(6, 46, 3.2, -40, 14, -26, 0xe8eeff); // strip, back left
+  panel(6, 46, 3.6, 42, 12, -22, 0xe8eeff); // strip, back right
+  panel(80, 26, 0.55, 0, 4, 46); // a wide card in front: the walls that face you keep their tone
+  return s;
+}
 
 type Part = {
   obj: THREE.Object3D;
@@ -199,20 +225,41 @@ export class FourDevice extends HTMLElement {
     // a phone gets fewer pixels: the case is the same, and the GPU has half the work
     const touch = matchMedia("(pointer: coarse)").matches;
     renderer.setPixelRatio(Math.min(devicePixelRatio, touch ? 1.5 : 2));
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.05;
+    // Neutral keeps the PETG's own greys and the contrast of its edges; ACES had flattened both
+    renderer.toneMapping = THREE.NeutralToneMapping;
+    renderer.toneMappingExposure = 1.0;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.setClearColor(0x000000, 0);
 
     const pmrem = new THREE.PMREMGenerator(renderer);
-    this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    this.scene.environmentIntensity = 0.85;
-    const key = (this.key = new THREE.DirectionalLight(0xfff4e6, 2.8));
-    key.position.set(-180, 260, 220);
-    const rim = new THREE.DirectionalLight(0xbfd2ff, 1.6);
-    rim.position.set(240, 80, -260);
-    const fill = new THREE.HemisphereLight(0x9aa3b5, 0x0a0a0c, 0.35);
-    this.scene.add(key, rim, fill, this.pivot);
+    this.scene.environment = pmrem.fromScene(studio(), 0.02).texture;
+    pmrem.dispose();
+    this.scene.environmentIntensity = 1;
+    // a soft warm key from above left, a cool rim from behind right that draws the far
+    // chamfers and the split line, and a low fill so the shadow sides keep their shape
+    const key = (this.key = new THREE.DirectionalLight(0xfff6ec, 2.0));
+    key.position.copy(KEY_HERO);
+    // The key casts the only shadow: knobs and caps on the lid, the lid into its holes and
+    // the ports, the cover over the board. One map, drawn only on a frame that renders.
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
+    key.castShadow = true;
+    key.shadow.mapSize.setScalar(touch ? 1024 : 2048);
+    const sc = key.shadow.camera;
+    sc.left = sc.bottom = -120;
+    sc.right = sc.top = 120;
+    sc.near = 150;
+    sc.far = 700;
+    key.shadow.bias = -0.0004;
+    key.shadow.normalBias = 0.12;
+    key.shadow.radius = 5;
+    const rim = new THREE.DirectionalLight(0xd6e2ff, 2.4);
+    rim.position.set(260, 140, -300);
+    const fill = new THREE.HemisphereLight(0xa7adb8, 0x16171a, 0.5);
+    // and a weak light from the camera's side, so the walls never fall to black
+    const front = new THREE.DirectionalLight(0xffffff, 1.1);
+    front.position.set(60, -60, 400);
+    this.scene.add(key, rim, fill, front, this.pivot);
     this.pivot.add(this.model);
     this.model.scale.setScalar(1000); // metres to mm
 
@@ -315,7 +362,16 @@ export class FourDevice extends HTMLElement {
     for (const obj of parts) {
       const l = layerOf(obj.name);
       if (l === "lid") obj.visible = false;
-      else this.material(obj);
+      else {
+        this.material(obj);
+        // the board only takes shadows: it is inside, and its many triangles stay out of the shadow pass
+        const cast = l !== "board" && !/^Screen_window/i.test(obj.name);
+        obj.traverse((o) => {
+          if (!(o as THREE.Mesh).isMesh) return;
+          o.castShadow = cast;
+          o.receiveShadow = true;
+        });
+      }
       byLayer.set(l, [...(byLayer.get(l) ?? []), obj]);
     }
     const layerSpan = (l: Layer) => {
@@ -378,6 +434,7 @@ export class FourDevice extends HTMLElement {
       }
     }
     this.addScreen(find(/^OLED/i) ?? find(/^Screen_window/i), find(/^Screen_window/i));
+    this.addShadow(find(/^Bottom_plate/i));
 
     const shell = boxOf(find(/^Shell/i)) ?? new THREE.Box3().setFromObject(root);
     const size = shell.getSize(new THREE.Vector3());
@@ -401,23 +458,31 @@ export class FourDevice extends HTMLElement {
   // materials chosen by part, over the CAD's own colours
   private material(obj: THREE.Object3D) {
     const name = obj.name;
-    // printed PETG: a light grey cover on a dark tray, and the slider in orange
-    const petg = (color: number) => new THREE.MeshStandardMaterial({ color, metalness: 0, roughness: 0.74, envMapIntensity: 0.55 });
+    // printed PETG, fine matte: a light warm grey cover with a faint sheen, a deeper satin
+    // tray, and the slider in orange. specularIntensity under 1 keeps it from reading as gloss.
+    const petg = (color: number, roughness: number, sheen = 0) =>
+      new THREE.MeshPhysicalMaterial({ color, metalness: 0, roughness, specularIntensity: 0.6, sheen, sheenRoughness: 0.6, sheenColor: 0xffffff });
+    const steel = (color: number, roughness: number) => new THREE.MeshStandardMaterial({ color, metalness: 1, roughness });
     const pick = (): THREE.Material | null => {
-      if (/^Shell/i.test(name)) return petg(0x7d7b74);
-      if (/^Bottom_plate/i.test(name)) return petg(0x3b3d43);
-      if (/^TRS_slider/i.test(name)) return petg(0xe8701f);
+      if (/^Shell/i.test(name)) return petg(0xa9a79f, 0.58, 0.12);
+      if (/^Bottom_plate/i.test(name)) return petg(0x6b6e74, 0.46);
+      if (/^TRS_slider/i.test(name)) return petg(0xd9621a, 0.5);
       // the acrylic window, clear with a green tint
       if (/^Screen_window/i.test(name))
-        return new THREE.MeshPhysicalMaterial({ color: 0x1d7a48, metalness: 0, roughness: 0.04, transparent: true, opacity: 0.1, envMapIntensity: 1.6, depthWrite: false });
-      if (/^(Lid_screw_|Floor_screw_)/i.test(name)) return new THREE.MeshStandardMaterial({ color: 0x2a2b2e, metalness: 0.85, roughness: 0.4 });
-      if (/^OLED/i.test(name)) return new THREE.MeshStandardMaterial({ color: 0x050506, roughness: 0.35, metalness: 0.2 });
-      if (/^Knob_/i.test(name)) return new THREE.MeshPhysicalMaterial({ color: 0x18191c, metalness: 0.35, roughness: 0.38, clearcoat: 0.4 });
+        return new THREE.MeshPhysicalMaterial({ color: 0x1d7a48, metalness: 0, roughness: 0.03, transparent: true, opacity: 0.1, envMapIntensity: 1.4, depthWrite: false });
+      // countersunk lid screws in stainless steel, floor screws in black oxide
+      if (/^Lid_screw_/i.test(name)) return steel(0x828486, 0.46);
+      if (/^Floor_screw_/i.test(name)) return steel(0x2a2b2e, 0.42);
+      if (/^OLED/i.test(name)) return new THREE.MeshStandardMaterial({ color: 0x050506, roughness: 0.22, metalness: 0.1 });
       if (/^Pointer_/i.test(name)) return new THREE.MeshStandardMaterial({ color: 0xece6d8, roughness: 0.5 });
-      if (/^Cap_/i.test(name)) return new THREE.MeshPhysicalMaterial({ color: 0xe6e0d2, roughness: 0.55, sheen: 0.3 });
-      if (/^Foot_/i.test(name)) return new THREE.MeshStandardMaterial({ color: 0x101012, roughness: 0.95 });
+      // Choc keycaps: a dense off white with a fine texture
+      if (/^Cap_/i.test(name)) return petg(0xe7e5df, 0.5);
+      if (/^Foot_/i.test(name)) return new THREE.MeshStandardMaterial({ color: 0x0e0e10, roughness: 0.95 });
       return null;
     };
+    // a knob: black satin body, and its insert (the light primitive in the model) turned aluminium
+    const knobBody = new THREE.MeshPhysicalMaterial({ color: 0x141518, metalness: 0, roughness: 0.4, specularIntensity: 0.8, clearcoat: 0.25, clearcoatRoughness: 0.35 });
+    const knobInsert = steel(0x8a8c90, 0.5);
     const m = pick();
     obj.traverse((o) => {
       const mesh = o as THREE.Mesh;
@@ -429,12 +494,51 @@ export class FourDevice extends HTMLElement {
           return;
         }
       }
+      if (/^Knob_/i.test(name)) {
+        const c = (mesh.material as THREE.MeshStandardMaterial).color;
+        mesh.material = c && c.r > 0.2 ? knobInsert : knobBody;
+        return;
+      }
       if (m) mesh.material = m;
       else {
         const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
         for (const mm of mats) if ("envMapIntensity" in mm) (mm as THREE.MeshStandardMaterial).envMapIntensity = 0.9;
       }
     });
+  }
+
+  // A soft contact shadow under the tray: a blurred dark rounded rectangle, hung on the
+  // tray so it travels with it. Drawn once into a small canvas; no shadow map.
+  private addShadow(tray?: THREE.Object3D) {
+    if (!tray) return;
+    tray.updateMatrixWorld(true);
+    const { R, B, U } = this.axes;
+    const b = new THREE.Box3().setFromObject(tray);
+    const size = b.getSize(new THREE.Vector3());
+    const w = Math.abs(size.dot(R)), d = Math.abs(size.dot(B));
+    const ui = [U.x, U.y, U.z].findIndex((c) => c !== 0);
+    const bottom = U.getComponent(ui) > 0 ? b.min.getComponent(ui) : b.max.getComponent(ui);
+    const g = document.createElement("canvas");
+    const S = 256, pad = 0.22; // the canvas covers the footprint plus pad on each side
+    g.width = S;
+    g.height = Math.round(S * (d * (1 + 2 * pad)) / (w * (1 + 2 * pad)));
+    const c = g.getContext("2d")!;
+    c.filter = `blur(${Math.round(S * 0.035)}px)`;
+    c.fillStyle = "rgba(0,0,0,0.85)";
+    const x0 = (g.width * pad) / (1 + 2 * pad), y0 = (g.height * pad) / (1 + 2 * pad);
+    c.beginPath();
+    c.roundRect(x0, y0, g.width - 2 * x0, g.height - 2 * y0, S * 0.03);
+    c.fill();
+    const mat = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(g), transparent: true, depthWrite: false, toneMapped: false, color: 0x000000, opacity: 0.75 });
+    mat.alphaMap = mat.map;
+    mat.map = null;
+    const plane = new THREE.Mesh(new THREE.PlaneGeometry(w * (1 + 2 * pad), d * (1 + 2 * pad)), mat);
+    // the plane lies in R and B, facing up, 1.6 mm under the tray (the feet stand 1.4)
+    const centre = b.getCenter(new THREE.Vector3()).setComponent(ui, bottom - U.getComponent(ui) * 1.6);
+    const m = new THREE.Matrix4().makeBasis(R, B, U).setPosition(centre);
+    plane.applyMatrix4(m.premultiply(new THREE.Matrix4().copy(tray.matrixWorld).invert()));
+    plane.renderOrder = -1;
+    tray.add(plane);
   }
 
   // a lit plane on the OLED, under the window glass, with a soft glow over it.
@@ -592,8 +696,9 @@ export class FourDevice extends HTMLElement {
     else this.camera.clearViewOffset();
 
     // facing you, the top face would mirror the room too brightly
-    this.scene.environmentIntensity = 0.85 - 0.35 * turn;
-    this.key.intensity = 2.8 - 1.2 * turn;
+    this.scene.environmentIntensity = 1 - 0.15 * turn;
+    this.key.intensity = 2.0 - 0.8 * turn;
+    this.key.position.lerpVectors(KEY_HERO, KEY_FACE, turn);
 
     // the screen powers on
     if (this.screenMat) {
