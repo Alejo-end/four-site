@@ -213,7 +213,8 @@ document.querySelectorAll(".focus-btn").forEach((b) =>
   b.addEventListener("click", async () => {
     const clip = screen.clipId ?? "take";
     const page = activePage?.dataset.clips?.split(" ");
-    await (page ? focusScreen.setPlaylist(page) : focusScreen.setClip(clip));
+    // a clip that fails to load leaves the screen on what it had: the dialog opens anyway
+    await (page ? focusScreen.setPlaylist(page) : focusScreen.setClip(clip)).catch(() => {});
     focusScreen.play();
     dialog.showModal();
     if (document.fullscreenEnabled && !document.fullscreenElement) dialog.requestFullscreen?.().catch(() => {});
