@@ -17,6 +17,9 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 
+// texels for each screen pixel on the case (see `set screen`)
+const SUB = 8;
+
 // The layers, from the board outward. "board" never moves: the Pi, the shield
 // with its jacks, and the printed rest of the display. Below it: the tray, with
 // its feet and the heads of the floor screws. Above it: the display, then the
@@ -92,6 +95,20 @@ export class FourDevice extends HTMLElement {
   private screenMat: THREE.MeshBasicMaterial | null = null;
   private glowMat: THREE.MeshBasicMaterial | null = null;
   private tex: THREE.CanvasTexture | null = null;
+  private src: HTMLCanvasElement | null = null;
+  private big: CanvasRenderingContext2D | null = null;
+
+  // the screen upscaled SUB times, then the seams between its pixels
+  private drawBig() {
+    const g = this.big;
+    if (!g || !this.src) return;
+    const w = g.canvas.width;
+    const h = g.canvas.height;
+    g.drawImage(this.src, 0, 0, w, h);
+    g.fillStyle = "#000";
+    for (let x = SUB - 1; x < w; x += SUB) g.fillRect(x, 0, 1, h);
+    for (let y = SUB - 1; y < h; y += SUB) g.fillRect(0, y, w, 1);
+  }
   private upPerMm = new THREE.Vector3(0, 0.001, 0); // the case's up axis, in the parts' frame
   private backPerMm = new THREE.Vector3(0, 0, -0.001); // toward the ports, in the parts' frame
   private key!: THREE.DirectionalLight;
@@ -133,12 +150,24 @@ export class FourDevice extends HTMLElement {
   /** The live screen: a canvas that changes (four-screen's canvas). */
   set screen(canvas: HTMLCanvasElement) {
     this.tex?.dispose();
-    const t = new THREE.CanvasTexture(canvas);
+    // The 128 x 64 screen sits on the case at a scale that is not a whole
+    // number and in perspective, so a nearest filter gives pixels of uneven
+    // sizes that crawl as the case turns. Each pixel is drawn instead as a
+    // square of SUB x SUB texels with a dark seam, like the OLED's own dots,
+    // and the texture is filtered with mipmaps: every pixel keeps its size.
+    this.src = canvas;
+    const big = document.createElement("canvas");
+    big.width = canvas.width * SUB;
+    big.height = canvas.height * SUB;
+    this.big = big.getContext("2d")!;
+    this.big.imageSmoothingEnabled = false;
+    this.drawBig();
+    const t = new THREE.CanvasTexture(big);
     t.colorSpace = THREE.SRGBColorSpace;
-    t.magFilter = THREE.NearestFilter;
-    t.minFilter = THREE.LinearFilter;
-    t.generateMipmaps = false;
-    t.anisotropy = 4;
+    t.magFilter = THREE.LinearFilter;
+    t.minFilter = THREE.LinearMipmapLinearFilter;
+    t.generateMipmaps = true;
+    t.anisotropy = this.renderer?.capabilities.getMaxAnisotropy() ?? 8;
     this.tex = t;
     if (this.screenMat) {
       this.screenMat.map = t;
@@ -147,7 +176,9 @@ export class FourDevice extends HTMLElement {
   }
   /** Call after the screen canvas painted a new frame. */
   screenChanged() {
-    if (this.tex) this.tex.needsUpdate = true;
+    if (!this.tex) return;
+    this.drawBig();
+    this.tex.needsUpdate = true;
     if (this._progress > P_ON[0]) this.dirty = true;
   }
 
