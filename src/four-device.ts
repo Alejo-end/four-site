@@ -69,7 +69,7 @@ const P_ON: [number, number] = [0.8, 0.92];
 // The key light's place: above and to the left for the hero, and nearer the camera once
 // the case faces you, so the knobs' shadows stay short on the lid
 const KEY_HERO = new THREE.Vector3(-160, 300, 200);
-const KEY_FACE = new THREE.Vector3(-130, 160, 350);
+const KEY_FACE = new THREE.Vector3(-170, 230, 290);
 
 // scratch objects for the frame loop: it allocates nothing, so a phone never pauses to collect
 const _q = new THREE.Quaternion();
@@ -91,10 +91,10 @@ function studio(): THREE.Scene {
     m.lookAt(0, 0, 0);
     s.add(m);
   };
-  panel(44, 30, 2.4, -8, 44, 16, 0xfff3e6); // the soft box, above and a little to the front left
+  panel(44, 30, 2.6, -8, 44, 16, 0xfff8f0); // the soft box, above and a little to the front left
   panel(6, 46, 3.2, -40, 14, -26, 0xe8eeff); // strip, back left
   panel(6, 46, 3.6, 42, 12, -22, 0xe8eeff); // strip, back right
-  panel(80, 26, 0.55, 0, 4, 46); // a wide card in front: the walls that face you keep their tone
+  panel(80, 20, 0.9, 0, -18, 44); // a wide card low in front: the walls keep their tone, and a face turned to you does not mirror it
   return s;
 }
 
@@ -237,7 +237,7 @@ export class FourDevice extends HTMLElement {
     this.scene.environmentIntensity = 1;
     // a soft warm key from above left, a cool rim from behind right that draws the far
     // chamfers and the split line, and a low fill so the shadow sides keep their shape
-    const key = (this.key = new THREE.DirectionalLight(0xfff6ec, 2.0));
+    const key = (this.key = new THREE.DirectionalLight(0xfffaf4, 2.0));
     key.position.copy(KEY_HERO);
     // The key casts the only shadow: knobs and caps on the lid, the lid into its holes and
     // the ports, the cover over the board. One map, drawn only on a frame that renders.
@@ -458,20 +458,21 @@ export class FourDevice extends HTMLElement {
   // materials chosen by part, over the CAD's own colours
   private material(obj: THREE.Object3D) {
     const name = obj.name;
-    // printed PETG, fine matte: a light warm grey cover with a faint sheen, a deeper satin
-    // tray, and the slider in orange. specularIntensity under 1 keeps it from reading as gloss.
-    const petg = (color: number, roughness: number, sheen = 0) =>
-      new THREE.MeshPhysicalMaterial({ color, metalness: 0, roughness, specularIntensity: 0.6, sheen, sheenRoughness: 0.6, sheenColor: 0xffffff });
+    // Prusament PETG black, printed at 0.10 mm: a satin cover and a slightly more matte
+    // tray, so the split reads as a change of sheen. On black the form is all in the
+    // reflections, so the specular stays whole; the slider is orange, the caps light.
+    const petg = (color: number, roughness: number, sheen = 0, specularIntensity = 0.6) =>
+      new THREE.MeshPhysicalMaterial({ color, metalness: 0, roughness, specularIntensity, sheen, sheenRoughness: 0.5, sheenColor: 0xffffff });
     const steel = (color: number, roughness: number) => new THREE.MeshStandardMaterial({ color, metalness: 1, roughness });
     const pick = (): THREE.Material | null => {
-      if (/^Shell/i.test(name)) return petg(0xa9a79f, 0.58, 0.12);
-      if (/^Bottom_plate/i.test(name)) return petg(0x6b6e74, 0.46);
+      if (/^Shell/i.test(name)) return petg(0x1d1e20, 0.44, 0.18, 1);
+      if (/^Bottom_plate/i.test(name)) return petg(0x1a1b1d, 0.6, 0.1, 1);
       if (/^TRS_slider/i.test(name)) return petg(0xd9621a, 0.5);
       // the acrylic window, clear with a green tint
       if (/^Screen_window/i.test(name))
         return new THREE.MeshPhysicalMaterial({ color: 0x1d7a48, metalness: 0, roughness: 0.03, transparent: true, opacity: 0.1, envMapIntensity: 1.4, depthWrite: false });
       // countersunk lid screws in stainless steel, floor screws in black oxide
-      if (/^Lid_screw_/i.test(name)) return steel(0x828486, 0.46);
+      if (/^Lid_screw_/i.test(name)) return steel(0x606265, 0.5);
       if (/^Floor_screw_/i.test(name)) return steel(0x2a2b2e, 0.42);
       if (/^OLED/i.test(name)) return new THREE.MeshStandardMaterial({ color: 0x050506, roughness: 0.22, metalness: 0.1 });
       if (/^Pointer_/i.test(name)) return new THREE.MeshStandardMaterial({ color: 0xece6d8, roughness: 0.5 });
@@ -480,9 +481,9 @@ export class FourDevice extends HTMLElement {
       if (/^Foot_/i.test(name)) return new THREE.MeshStandardMaterial({ color: 0x0e0e10, roughness: 0.95 });
       return null;
     };
-    // a knob: black satin body, and its insert (the light primitive in the model) turned aluminium
-    const knobBody = new THREE.MeshPhysicalMaterial({ color: 0x141518, metalness: 0, roughness: 0.4, specularIntensity: 0.8, clearcoat: 0.25, clearcoatRoughness: 0.35 });
-    const knobInsert = steel(0x8a8c90, 0.5);
+    // a knob: black satin with more sheen than the case, and its insert (the light primitive in the model) turned aluminium
+    const knobBody = new THREE.MeshPhysicalMaterial({ color: 0x0f1012, metalness: 0, roughness: 0.36, specularIntensity: 0.75, clearcoat: 0.25, clearcoatRoughness: 0.3 });
+    const knobInsert = steel(0x7c7e82, 0.55);
     const m = pick();
     obj.traverse((o) => {
       const mesh = o as THREE.Mesh;
@@ -697,7 +698,7 @@ export class FourDevice extends HTMLElement {
 
     // facing you, the top face would mirror the room too brightly
     this.scene.environmentIntensity = 1 - 0.15 * turn;
-    this.key.intensity = 2.0 - 0.8 * turn;
+    this.key.intensity = 2.0 - 1.0 * turn;
     this.key.position.lerpVectors(KEY_HERO, KEY_FACE, turn);
 
     // the screen powers on

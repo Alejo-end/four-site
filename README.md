@@ -25,7 +25,7 @@ npm run build      # the static site in dist/
 - `public/clips/` are rendered by four itself: `tools/clips.sh` runs
   `test/uisim/export_clips.lua` in the four repo (set `FOUR_DIR`).
 - `public/model/case.glb` is the [shieldXL snug case](https://github.com/Alejo-end/shieldxl-case):
-  a printed tray and cover for a shieldXL norns shield on a Raspberry Pi 4. A local script kept
+  a tray and cover printed in black PETG for a shieldXL norns shield on a Raspberry Pi 4. A local script kept
   out of this repository (`tools/private/`, git ignored) reads the case's FreeCAD file and adds
   knobs, feet and screw heads. Then `tools/optimise_model.mjs` (glTF-Transform) makes it small
   and `tools/check_model.mjs` checks the part names and the screen area that the page needs.

@@ -1,7 +1,7 @@
 /* four: dark studio. The room is dark grey, and the screen's warm white is the
    only light colour on the page. */
 :root {
-  --sweep-in: #1c1e23;   /* the studio sweep behind the case */
+  --sweep-in: #262931;   /* the studio sweep behind the case */
   --sweep-out: #060708;
   --lit: #f6ecd6;        /* the OLED's lit pixel */
   --ink: #d3cdc1;        /* body text, warm like the key caps */
