@@ -3,7 +3,7 @@
   "width": 128,
   "height": 64,
   "clips": [
-    { "id": "intro", "page": "SPLASH", "file": "intro.png", "frames": 24, "loop_start": 24, "caption": "The opening: four bars rise, one for each track, and the name lands on them." },
+    { "id": "intro", "page": "SPLASH", "file": "intro.png", "frames": 23, "loop_start": 23, "caption": "The opening: four bars rise, one for each track, and the name lands on them." },
     { "id": "take", "page": "TAKE", "file": "take.png", "frames": 60, "loop_start": 9, "caption": "TAKE records track 2 in real time: the write head lays the take down, the seconds count, the IN meter moves. Then the take closes and its window snaps to it." },
     { "id": "voice_play", "page": "VOICE", "file": "voice_play.png", "frames": 54, "loop_start": 9, "caption": "VOICE in PLAY with erosion: the wave ages in flecks, GEN counts the passes and the bar under it fills as the erosion head crosses the window." },
     { "id": "voice_grain", "page": "VOICE", "file": "voice_grain.png", "frames": 54, "loop_start": 9, "caption": "VOICE in GRAIN: the cloud of grains sits on the read head, as many and as long as DENSITY and SIZE say, scattered over the stereo field." },

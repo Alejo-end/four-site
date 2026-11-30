@@ -41,21 +41,39 @@
         <div class="guide-text">
           <header class="guide-intro">
             <h2 id="guide-title">Twelve pages, three keys, three encoders</h2>
-            <p>E1 turns the page. The bottom line of the screen names what K2, K3, E2 and E3 do there, and holding K1 swaps in a second set. Most keys latch on a tap. Hold one instead and it lets go when you do.</p>
+            <p>E1 turns the page. The bottom line of the screen names what K2, K3, E2 and E3 do there, and holding K1 swaps in a second set. Most keys latch on a tap. Hold one instead and it lets go when you do. On several pages a held K3 opens a picker: turn E3 to choose, and the choice lands when you let go.</p>
           </header>
           <div id="pages"></div>
           <section class="moves" aria-labelledby="moves-title">
             <h2 id="moves-title">On every page</h2>
             <dl>
-              <div><dt>K1 + E1</dt><dd>Pick the track, 1 to 4. TAKE, VOICE, FILTER and EFFECT edit that one.</dd></div>
+              <div><dt>K1 + E1</dt><dd>The mix. The first click shows the four tracks over the page, and the next ones pick the track, 1 to 4, that TAKE, VOICE, FILTER and EFFECT edit. While K1 is down, E3 is that track's level and E2 its pan. On DELAY and REVERB, E2 is its send.</dd></div>
               <div><dt>K1 + K2</dt><dd>Stop everything. Do it again and every head picks up where it stopped.</dd></div>
-              <div><dt>K1 + K3</dt><dd>Tap to switch every effect off. Hold for a second to erase what the page holds: the take, the tape, the motion loop or the scenes.</dd></div>
+              <div><dt>K1 + K3</dt><dd>Tap to switch every effect off and open every filter. Tap again and they come back. Hold for a second to erase what the page holds: the take, the tape, the motion loop or the scenes.</dd></div>
+              <div><dt>K1, twice</dt><dd>A double tap arms a motion pass from any page but TRACKS. Move a knob and the pass starts.</dd></div>
+              <div><dt>The header</dt><dd>The four track numbers, bright while a track sounds, then what runs, in words: TAPE, MOTION, FRZ, SEQ, MOD, and CPU when the load is near the limit. Hold K1 to read them all.</dd></div>
+            </dl>
+          </section>
+          <section class="moves" aria-labelledby="clock-title">
+            <h2 id="clock-title">The clock</h2>
+            <dl>
+              <div><dt>Tempo</dt><dd>SCENE shows it, and K1 + E2 there sets it. four can follow MIDI clock too.</dd></div>
+              <div><dt>A take on the clock</dt><dd>Set take on clock in PARAMS, and a take starts and stops on the beat or the bar. Its track is then locked: the loop keeps its length in beats when the tempo moves, and its head starts again on the clock, so four loops stay together.</dd></div>
+              <div><dt>What else follows it</dt><dd>The pad sequencer, the synced delay, the beat repeat, a motion pass in bars, live grains with their delay in beats, and scenes that recall or chain on the bar.</dd></div>
+            </dl>
+          </section>
+          <section class="moves" aria-labelledby="midi-title">
+            <h2 id="midi-title">With MIDI</h2>
+            <dl>
+              <div><dt>Every parameter</dt><dd>Maps to MIDI from the norns PARAMS menu. The mutes and every throw a key makes (OPEN, INF, KILL, WASH, BLOOM and the rest) are params too, so a button reaches them from any page.</dd></div>
+              <div><dt>Eight faders</dt><dd>A controller's eight faders can be the mixer: the four track levels, the delay, the reverb, the crossfade and the output. A fader picks its knob up when it passes it, so nothing jumps.</dd></div>
+              <div><dt>Program Change</dt><dd>Programs 0 to 7 recall the eight scenes.</dd></div>
             </dl>
           </section>
           <section class="machines" aria-labelledby="machines-title">
             <h2 id="machines-title">The machines</h2>
-            <p class="section-lede">The five voices decide how a track reads its take. The other four keep things moving while your hands are busy elsewhere.</p>
-            <h3>The five voices</h3>
+            <p class="section-lede">The voices decide how a track reads its take, or the input. The other machines keep things moving while your hands are busy elsewhere.</p>
+            <h3>The voices</h3>
             <div id="voices"></div>
             <h3>Machines that play on their own</h3>
             <div id="automata"></div>
@@ -70,20 +88,20 @@
         <ol class="flow" aria-label="The signal path of one track">
           <li><b>Input</b><span>Anything at line level, in stereo.</span></li>
           <li class="per-track"><b>Take</b><span>Up to 60 seconds of stereo on each track.</span></li>
-          <li class="per-track"><b>Voice</b><span>PLAY, GRAIN, WARP, PV or CLOUD.</span></li>
+          <li class="per-track"><b>Voice</b><span>PLAY, GRAIN, WARP, PV or CLOUD. GRAIN can read the input live.</span></li>
           <li class="per-track"><b>Filter</b><span>A diode ladder: low-pass, high-pass or band-pass.</span></li>
           <li class="per-track"><b>Colour</b><span>Drive and crush.</span></li>
-          <li class="per-track"><b>Effects</b><span>Two slots in a row: chorus, flanger, wobble, resonator, ring or echo.</span></li>
+          <li class="per-track"><b>Effects</b><span>Two slots in a row, nine types: chorus, flanger, wobble, resonator, ring, echo, pitch, shift or vowel.</span></li>
           <li class="per-track"><b>Sends</b><span>To another track, the delay and the reverb.</span></li>
           <li><b>Delay and reverb</b><span>A bucket brigade delay and a room, shared by all four tracks.</span></li>
-          <li><b>Mix</b><span>The tracks against the tape loop, then a limiter.</span></li>
+          <li><b>Master</b><span>The tracks against the tape loop, then a limiter.</span></li>
           <li><b>Output</b><span>Stereo. With nothing added, at the level of the take.</span></li>
         </ol>
         <p class="flow-note">Everything from the take to the sends runs once per track. The tape loop is softcut, which runs outside SuperCollider, so it costs the engine nothing.</p>
         <h3>The engine</h3>
         <dl class="facts">
           <div><dt>Our own UGens</dt><dd>FourPV, FourWarp, FourRead, FourGrain, FourDelay, FourBBD, FourRoom, FourTanh and FourCloud (Mutable Instruments Clouds, from the mi-UGens port), in one plugin that installs itself during the restart after the install. Without it, four falls back to stock UGens and still plays.</dd></div>
-          <div><dt>What it costs</dt><dd>Measured on a Raspberry Pi 4 with the reverb and delay on: four PLAY tracks take 17% of the audio thread, four GRAIN tracks 19% and four PV tracks 29%.</dd></div>
+          <div><dt>What it costs</dt><dd>The sound drops out above about 60% of the one core. The set four is held to is four PV tracks at pitch 2, each with drive, both effect slots and both sends, with the delay and the reverb on. Measured on a Raspberry Pi 4, it stays under the limit with no dropout. Four CLOUD tracks take about 30%. The header says CPU when the load comes near the limit.</dd></div>
           <div><dt>Exact where it can be</dt><dd>At pitch 1 and speed 1, PLAY gives the take back sample for sample, and so do WARP and PV with the plugin. A track leaves the engine at the level it was recorded.</dd></div>
           <div><dt>Tested</dt><dd>The C++ cores have their own test program. An offline check renders the real engine on a Mac and holds it to a list of measured targets. Some still fail, and the list says which.</dd></div>
         </dl>

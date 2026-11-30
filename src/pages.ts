@@ -17,54 +17,55 @@ export const PAGES: Page[] = [
   {
     id: "take",
     name: "TAKE",
-    does: "Record up to a minute from the input, then choose the part that loops.",
+    does: "Record up to a minute onto the track, then choose the part that loops.",
     keys: [
       { key: "K2", word: "REC", says: "Tap to record, tap again to stop. Or hold it and record just that long." },
-      { key: "K3", word: "SNAP", says: "Open the loop to the whole buffer, and back. Hold to undo the last change to the take." },
+      { key: "K3", word: "SNAP", says: "Open the loop to the whole take, and back. Hold to undo the last change to the take. On an empty track K3 is LOAD: pick a file from the norns." },
       { key: "E2", word: "START", says: "Move the start of the loop." },
       { key: "E3", word: "END", says: "Move the end." },
     ],
-    shift: "Hold K1 and E2 slides the whole loop along the take. E3 sprays GRAIN's grains across it.",
+    shift:
+      "Hold K1 and E2 slides the whole loop along the take. E3 picks the source of the next take: IN (the line input), another track, or MIX, everything you hear.",
     picture:
-      "The take's waveform, with the loop bright between its brackets and the rest dimmed. While you record, the head writes, the seconds count up and the IN meter shows your level.",
+      "The take's waveform, with the loop between its brackets. The box at the top left names the source. While you record, the flag writes the take, the seconds count at the top right and two thin lines at the bottom show your input level.",
     clips: ["take"],
   },
   {
     id: "voice",
     name: "VOICE",
-    does: "How the track reads its take: as tape, as grains, stretched, as a spectrum, or through Clouds.",
+    does: "How the track reads its take: as tape, as grains, stretched, as a spectrum, or through Clouds. GRAIN can also read the line input live, with no take.",
     keys: [
-      { key: "K2", word: "FRZ", says: "Freeze GRAIN, PV or CLOUD where they are. In PLAY on track 1 this key is HEAL." },
-      { key: "K3", word: "MODE", says: "Next voice. Hold to jump to the next track." },
+      { key: "K2", word: "FRZ", says: "Freeze GRAIN, PV or CLOUD where they are. In PLAY on track 1 this key is HEAL. On live grains it is LOCK." },
+      { key: "K3", word: "VOICE", says: "Next voice. Hold for the picker: a wheel of the voices on E3, and the voice changes once when you let go." },
       { key: "E2", word: "SPEED", says: "Speed. Grain size in GRAIN and CLOUD, the window in WARP." },
-      { key: "E3", word: "PITCH", says: "Pitch. Density in GRAIN and CLOUD, randomness in WARP." },
+      { key: "E3", word: "PITCH", says: "Pitch. Density in GRAIN and CLOUD, randomness in WARP, the distance behind the input on live grains." },
     ],
     shift:
-      "Hold K1 for a second pair, which depends on the voice: speed and pitch in WARP and CLOUD, spray and detune in GRAIN, erosion and wear in PLAY on track 1.",
+      "Hold K1 for a second pair, which depends on the voice: speed and pitch in WARP and CLOUD, jitter and detune in GRAIN, feedback and pitch on live grains, erosion and wear in PLAY on track 1.",
     picture:
-      "Each voice draws how it works. PLAY is one unbroken wave, GRAIN and CLOUD a cloud of ticks, WARP its overlapping windows, PV the columns of its spectrum.",
+      "The voice's name is the box at the top left, and each voice draws how it reads the take. PLAY is the wave with a comet behind the head, GRAIN the grains over a dim take, WARP its overlapping windows, PV the columns of its spectrum, CLOUD soft blocks.",
     clips: ["voice_play", "voice_grain", "voice_warp", "voice_pv", "voice_cloud"],
   },
   {
     id: "tracks",
     name: "TRACKS",
-    does: "All four tracks in one list. This is where you pick the track that TAKE, VOICE, FILTER and EFFECT edit.",
+    does: "All four tracks in one list, with level, pan, mute and solo. This is where you pick the track that TAKE, VOICE, FILTER and EFFECT edit.",
     keys: [
-      { key: "K2", word: "ON", says: "Track on or off." },
-      { key: "K3", word: "MODE", says: "Its next voice." },
+      { key: "K2", word: "MUTE", says: "Tap to mute the track. The loop runs on under the mute. Hold for solo, until you let go." },
+      { key: "K3", word: "VOICE", says: "Its next voice. Hold for the picker, where OFF switches the track off and frees its CPU." },
       { key: "E2", word: "TRACK", says: "Pick a track." },
-      { key: "E3", word: "LEVEL", says: "How loud it is." },
+      { key: "E3", word: "LEVEL", says: "How loud it is, in steps of 0.5 dB." },
     ],
     shift:
-      "Hold K1 for the sends. E2 picks where to (another track, D for the delay, R for the reverb) and E3 how much. Every send starts at zero.",
+      "Hold K1 for the sends. E2 picks where to (another track, D for the delay, R for the reverb) and E3 how much. Every send starts at zero. Hold K1 + K3 twice to copy one track's sound onto another.",
     picture:
-      "A row per track: its voice, its loop on the take and a moving head. The arrow marks the track the other pages are editing.",
+      "A row per track: its number, its voice, its loop on the take with a moving head, its pan and its level. The bright bar is a meter of how loud the track is now, so you can balance the four by eye.",
     clips: ["tracks", "tracks_sends"],
   },
   {
     id: "tape",
     name: "TAPE",
-    does: "A softcut loop under the whole instrument, for overdubs of the input or of four itself.",
+    does: "A softcut loop under the whole instrument. It records what four plays, or the input alone.",
     keys: [
       { key: "K2", word: "REC", says: "Record into the loop." },
       { key: "K3", word: "REV", says: "Play it backwards." },
@@ -72,8 +73,9 @@ export const PAGES: Page[] = [
       { key: "E3", word: "LOOP", says: "How long the loop is." },
     ],
     shift:
-      "Hold K1 for PRE, how much of the old pass survives an overdub, and SOURCE, which fades what the tape hears from the dry input to four's own output.",
-    picture: "Two reels turn at the tape's real speed. They run backwards in reverse and stand still when it stops.",
+      "Hold K1 for PRE, how much of the old pass survives an overdub, and SOURCE: WET records what four plays, DRY the line input alone.",
+    picture:
+      "The loop's sound runs past a head between two reels that turn at the tape's speed. The tag beside PLAY or REC names the source, and the page says so when a pass hears nothing.",
     clips: ["tape"],
   },
   {
@@ -82,40 +84,43 @@ export const PAGES: Page[] = [
     does: "Low-pass, high-pass or band-pass on the track, with drive and crush after it.",
     keys: [
       { key: "K2", word: "OPEN", says: "Throw the filter wide open. Tap again to go back." },
-      { key: "K3", word: "TYPE", says: "LP, HP or BP. Hold for the next track." },
+      { key: "K3", word: "TYPE", says: "LP, HP or BP. Hold for the picker." },
       { key: "E2", word: "CUTOFF", says: "Sweep the cutoff." },
       { key: "E3", word: "RESO", says: "How hard it rings at the cutoff." },
     ],
     shift: "Hold K1 for DRIVE and CRUSH.",
-    picture: "The response curve over 100 Hz, 1 kHz and 10 kHz. Drive roughens the line and crush breaks it into stairs.",
+    picture:
+      "The response curve over 100 Hz, 1 kHz and 10 kHz. The letters F 1 2 D R at the top right are the track's path: the filter, the two effect slots, the delay and the reverb. A light runs along it on the beat while the track plays.",
     clips: ["filter"],
   },
   {
     id: "effect",
     name: "EFFECT",
-    does: "Two effect slots in a row on each track: chorus, flanger, wobble, resonator, ring or echo.",
+    does: "Two effect slots in a row on each track. Nine types: chorus, flanger, wobble, resonator, ring, echo, pitch, shift and vowel.",
     keys: [
       { key: "K2", word: "ON", says: "Effect on or off." },
-      { key: "K3", word: "TYPE", says: "Next type. Hold for the next track." },
+      { key: "K3", word: "TYPE", says: "Next type. Hold for the picker: E2 picks the slot and E3 its type." },
       { key: "E2", word: "AMOUNT", says: "How much." },
-      { key: "E3", word: "RATE", says: "How fast. On the resonator it picks the note." },
+      { key: "E3", word: "RATE", says: "How fast. On the resonator it is the note, on PITCH the step, on SHIFT the hertz, on VOWEL the vowel." },
     ],
-    shift: "Hold K1 for the second slot's amount and rate. Its type is in PARAMS for now.",
-    picture: "Each type draws its own trace: drifting copies for chorus, a ringing string and its note for the resonator, a burst and its repeats for echo.",
+    shift: "Hold K1 for the second slot's amount and rate. The picture moves to that slot with your hand.",
+    picture:
+      "Each type is a small machine: a rope of two copies for chorus, a plate that turns untrue for wobble, a string for the resonator, a twisting ribbon for ring, a hall of frames for echo, a barber pole for shift, a mouth for vowel. The slot you turn gets the large stage, with its two values in numbers under it.",
     clips: ["effect"],
   },
   {
     id: "delay",
     name: "DELAY",
-    does: "The shared delay. It stays silent until a track sends to it from TRACKS.",
+    does: "The shared delay. It hears only the tracks that send to it.",
     keys: [
       { key: "K2", word: "INF", says: "Feedback to the top, so the echoes hang. Tap again to let go." },
-      { key: "K3", word: "KILL", says: "Mute the echoes." },
-      { key: "E2", word: "WET", says: "How loud the echoes are." },
+      { key: "K3", word: "KILL", says: "Mute the echoes. Hold K3 and turn E2 to send the track into the delay. E3 picks another track." },
+      { key: "E2", word: "WET", says: "How loud the echoes are. The first turn up from zero also sends the track in focus at half." },
       { key: "E3", word: "FEEDBACK", says: "How many come back." },
     ],
     shift: "Hold K1 for the time, free or synced to the clock.",
-    picture: "A spike and its echoes on a ruler of one and two seconds. The gaps are the delay time and the fade is the feedback.",
+    picture:
+      "Each bar is one echo. The gaps are the delay time and the fade is the feedback. The box at the top left is the time. The bottom row is the sends: a bar per track, as long as its send.",
     clips: ["delay"],
   },
   {
@@ -124,26 +129,29 @@ export const PAGES: Page[] = [
     does: "The shared room. Like the delay, it only hears the tracks that send to it.",
     keys: [
       { key: "K2", word: "WASH", says: "Stretch the decay to nearly forever." },
-      { key: "K3", word: "BLOOM", says: "More shimmer. The tail climbs in octaves." },
-      { key: "E2", word: "WET", says: "How loud the tail is." },
+      { key: "K3", word: "BLOOM", says: "More shimmer. The tail climbs in octaves. Hold K3 and turn E2 to send the track into the reverb." },
+      { key: "E2", word: "WET", says: "How loud the tail is. The first turn up from zero also sends the track in focus at half." },
       { key: "E3", word: "DECAY", says: "How long it rings." },
     ],
     shift: "Hold K1 for SIZE and DAMP.",
-    picture: "Four squares, one inside the other, are the room. A line from each corner is a track's send, and pulses leave the centre while that track plays into it.",
+    picture:
+      "Four rooms, one inside the other and each denser than the one inside it. SIZE is their size, and the box at the top left is the decay. The bottom row is the sends, as on DELAY.",
     clips: ["reverb"],
   },
   {
     id: "mix",
-    name: "MIX",
-    does: "The tracks against the tape loop, and the level that leaves the norns.",
+    name: "MASTER",
+    does: "The tracks against the tape loop, and the level that leaves the norns. This page was called MIX.",
     keys: [
       { key: "K2", word: "ENG", says: "Only the tracks. Tap again to bring the tape back." },
       { key: "K3", word: "TAPE", says: "Only the tape." },
       { key: "E2", word: "MIX", says: "Fade from the tracks to the tape." },
       { key: "E3", word: "OUT", says: "Output level." },
     ],
-    shift: "Hold K1 for INPUT, the norns input level, and DRY/WET, the live input against four's sound.",
-    picture: "The input, the tracks and the tape, each drawn at the level you hear. Throw one out and it lies flat and dim.",
+    shift:
+      "Hold K1 to see the input's two ways out as a picture. E2 is MONITOR, the norns's own path, and E3 is DRY/WET, the input against four's sound.",
+    picture:
+      "Four rows: IN, the engine, the tape and OUT, each with its level bar. The upright fader between ENG and TAPE is the crossfade: up is the engine, down the tape.",
     clips: ["mix"],
   },
   {
@@ -157,35 +165,39 @@ export const PAGES: Page[] = [
       { key: "E3", word: "PITCH", says: "Its pitch." },
     ],
     shift: "Hold K1 for the slice's voice, grains or the plain slice, and its release.",
-    picture: "The loop with its cuts, eight numbered cells that light up as they play, and the sequencer's steps underneath.",
+    picture:
+      "Eight tiles, each with the slice it plays. A tile flashes when it is hit and stays lit while it sounds. The box at the top left names the picked pad, and the sequencer's steps run underneath.",
     clips: ["pads"],
   },
   {
     id: "motion",
     name: "MOTION",
-    does: "Loop your knob moves, and run four modulators.",
+    does: "Loop your knob moves, and run eight modulators.",
     keys: [
-      { key: "K2", word: "REC", says: "Record what your hands do." },
-      { key: "K3", word: "PLAY", says: "Play it back as a loop." },
+      { key: "K2", word: "REC", says: "Arm, then go to any page and move knobs. The pass starts at your first move." },
+      { key: "K3", word: "PLAY", says: "Play it back as a loop. Held on a modulator, it is the picker of its shape." },
       { key: "E2", word: "LANE", says: "Pick a lane. Turn past the last one for the modulators." },
       { key: "E3", word: "DEPTH", says: "How far it moves." },
     ],
-    shift: "Hold K1 for the loop's length. With a modulator picked, K1 gives its period and its target.",
-    picture: "Every recorded knob is a lane with its curve. Every modulator is a moving wave with a dot on now.",
+    shift:
+      "Hold K1 for the loop's length and the length of a pass: free, or 1, 2, 4 or 8 bars on the clock. With a modulator picked, K1 gives its period and its target.",
+    picture:
+      "Three rows at a time: the recorded lanes first, then the modulators, grouped by track. One line, the loop's head, crosses the lanes. A modulator's row names its track, its shape and the knob it moves.",
     clips: ["motion"],
   },
   {
     id: "scene",
     name: "SCENE",
-    does: "Eight slots that each hold a whole sound, and a crossfader between two of them.",
+    does: "Eight slots that each hold a whole sound, a crossfader between two of them, and the tempo.",
     keys: [
       { key: "K2", word: "RCL", says: "Land the selected slot. Hold to peek, let go to come back." },
-      { key: "K3", word: "CAP", says: "Capture the sound into the slot." },
+      { key: "K3", word: "CAP", says: "Capture the sound into the slot. Hold for the chain picker: scenes that follow each other on the bar." },
       { key: "E2", word: "A", says: "Pick A, the left side: LIVE or any stored slot." },
       { key: "E3", word: "B", says: "Pick B, the right side. RCL and CAP act on it." },
     ],
-    shift: "Hold K1 and turn E3 to fade between A and B, either way. The orbit's drift and reach are in PARAMS.",
-    picture: "The eight slots and the way back to where you started. The rail shows where the sound sits between A and B.",
+    shift: "Hold K1 and turn E3 to fade between A and B, either way. K1 and E2 set the tempo.",
+    picture:
+      "The eight slots and the way back to where you started. A and B stand big at the two ends of the rail, and the handle shows where the sound sits between them. The tempo is at the top left, with the bar under it.",
     clips: ["scene"],
   },
 ];
@@ -193,7 +205,7 @@ export const PAGES: Page[] = [
 // ---- the machines --------------------------------------------------------
 export type Machine = { id: string; name: string; text: string; clips: string[] };
 
-/** The five voices: the machines that make the sound. */
+/** The voices: the machines that make the sound. */
 export const VOICES: Machine[] = [
   {
     id: "m-play",
@@ -204,7 +216,13 @@ export const VOICES: Machine[] = [
   {
     id: "m-grain",
     name: "GRAIN",
-    text: "Short slices of the take in stereo pairs, sprayed around the play head. The timing goes from a steady pulse to pure chance. E2 is the grain size, E3 the density, and with the plugin the cloud holds up to 48 pairs.",
+    text: "Short slices of the take in stereo pairs, sprayed around the play head. The timing goes from a steady pulse to pure chance. E2 is the grain size, E3 the density, and with the plugin the cloud holds up to 48 pairs. Three randoms sit in the picker: a chance that a grain plays backwards, a scale that the pitch spread snaps to, and a random level for each grain.",
+    clips: ["voice_grain"],
+  },
+  {
+    id: "m-live",
+    name: "LIVE",
+    text: "GRAIN with the line input as its source, so it needs no take. Hold K3, turn to GRAIN and set its source to LIVE. The track writes the input round its loop, and the grains read behind the write head: E3 sets how far behind, by hand or in beats on the clock. Feedback sends the grains back into the loop. K2 is LOCK: nothing more is written, and what the loop holds is now a take that every voice can play.",
     clips: ["voice_grain"],
   },
   {
@@ -232,26 +250,38 @@ export const AUTOMATA: Machine[] = [
   {
     id: "m-seq",
     name: "SEQUENCER",
-    text: "Plays the eight pads on the norns clock, up, down, back and forth or at random. Step chance drops hits and step gate shortens them. It lives in PARAMS, and SQ shows in the header while it runs. Map sequencer run to a footswitch.",
+    text: "Plays the eight pads on the norns clock, up, down, back and forth or at random. Step chance drops hits and step gate shortens them. It lives in PARAMS, and SEQ shows in the header while it runs. Map sequencer run to a footswitch.",
     clips: ["pads"],
   },
   {
     id: "m-lfo",
     name: "MODULATORS",
-    text: "Four of them, each on any track. A modulator swings the sound around where you left the knob, and the knob itself stays put. The shapes are sine, triangle, square, ramp, random and ENV, which follows the input. They run free from 0.01 to 6 Hz, or lock to the clock from a beat to eight bars.",
+    text: "Eight of them, each on any track. A modulator swings the sound around where you left the knob, and the knob itself stays put. The shapes are sine, triangle, square, ramp, random, ENV and PRESS, the pressure of a MIDI keyboard. ENV follows the input or one of the tracks, so a kick on track 1 can duck track 2.",
     clips: ["motion"],
   },
   {
     id: "m-motion",
     name: "MOTION",
-    text: "Records what your hands do to the knobs and plays it back as a loop. If the loop comes out close to a musical length, it snaps to that length and stays on the clock.",
+    text: "Records what your hands do to the knobs and plays it back as a loop. Arm it from any page with a double tap of K1. With a pass length in bars it closes itself and stays on the clock.",
     clips: ["motion"],
+  },
+  {
+    id: "m-chain",
+    name: "CHAIN",
+    text: "Scenes that follow each other. After a scene lands, four counts a number of bars, then moves to the next filled slot, to a random one, or lands the same scene again, with a chance you set. A MIDI Program Change can recall the eight slots too.",
+    clips: ["scene"],
   },
   {
     id: "m-orbit",
     name: "ORBIT",
     text: "Wanders between your stored scenes by itself. It picks one, drifts part of the way there, rests, and picks another. Start it with orbit run in PARAMS, where its drift and reach live too.",
     clips: ["scene"],
+  },
+  {
+    id: "m-autosample",
+    name: "AUTOSAMPLE",
+    text: "Turns other gear into a multisample. four plays every note of a range out of a MIDI port, records what comes back on the input into one take, and cuts each note on its attack. A MIDI keyboard then plays the take, each key from the nearest sampled note.",
+    clips: ["take"],
   },
 ];
 
@@ -263,7 +293,7 @@ export const IDEAS: Idea[] = [
     id: "i-grains",
     title: "Granular clouds",
     sketch: "grains",
-    text: "GRAIN plays lots of short slices of the take at once, each faded in and out by a Hann window. A left and a right grain always start together, so the stereo image survives. Their timing slides from a steady pulse to random (Poisson) arrivals. The level is scaled by the overlap, density times size, so a thicker cloud gets denser without getting louder.",
+    text: "GRAIN plays lots of short slices of the take at once, each faded in and out by a Hann window. A left and a right grain always start together, so the stereo image survives. Their timing slides from a steady pulse to random (Poisson) arrivals. The level is scaled by the overlap, density times size, so a thicker cloud gets denser without getting louder. Each grain can also play backwards, land on a scale or take a random level, and the cloud keeps its loudness.",
   },
   {
     id: "i-wsola",
@@ -311,6 +341,6 @@ export const IDEAS: Idea[] = [
     id: "i-lanes",
     title: "Only what you hear runs",
     sketch: "lanes",
-    text: "Each track's filter, colour and effects are small synths in a lane, and a part only exists while you can hear it. An effect that is off is not running. Neither is the colour stage while drive and crush sit at zero, or the filter family you are not using. When lanes went in, four PLAY tracks dropped from 36% of the audio thread to 25%.",
+    text: "Each track's filter, colour and effects are small synths in a lane, and a part only exists while you can hear it. An effect that is off is not running. Neither is the colour stage while drive and crush sit at zero, or the filter family you are not using. When lanes went in, four PLAY tracks dropped from 36% of the audio thread to 25%. The delay and the reverb leave too, a moment after their level reaches zero.",
   },
 ];
