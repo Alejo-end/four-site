@@ -4,7 +4,6 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 import "./four-screen";
-import "./four-device"; // side effects: the custom elements register on import
 import { FourScreen } from "./four-screen";
 import type { FourDevice } from "./four-device";
 import { PAGES, VOICES, AUTOMATA, IDEAS } from "./pages";
@@ -73,10 +72,31 @@ pixelize();
 
 // ---- the screen and the case ---------------------------------------------
 const screen = document.querySelector<FourScreen>("#screen")!;
-const device = document.querySelector<FourDevice>("four-device")!;
-device.addEventListener("nowebgl", () => document.documentElement.classList.add("no-webgl"));
-device.screen = screen.canvas;
-screen.addEventListener("frame", () => device.screenChanged());
+// The case is three.js, most of the script: it loads in its own chunk, so the
+// words, the scroll and the guide are up before it is parsed. Until the
+// element is defined its progress and shift wait here (a property set on the
+// element before then would hide the class's own setter).
+const deviceEl = document.querySelector<HTMLElement>("four-device")!;
+deviceEl.addEventListener("nowebgl", () => document.documentElement.classList.add("no-webgl"));
+let device: FourDevice | null = null;
+const want = { progress: 0, shift: 0 };
+const setProgress = (v: number) => {
+  want.progress = v;
+  if (device) device.progress = v;
+};
+const setShift = (v: number) => {
+  want.shift = v;
+  if (device) device.shift = v;
+};
+const deviceReady = import("./four-device").then(async () => {
+  await customElements.whenDefined("four-device");
+  device = deviceEl as FourDevice;
+  device.screen = screen.canvas;
+  device.progress = want.progress;
+  device.shift = want.shift;
+  return device.ready;
+});
+screen.addEventListener("frame", () => device?.screenChanged());
 
 // ---- smooth scroll -------------------------------------------------------
 if (!reduce) {
@@ -96,6 +116,7 @@ function power(on: boolean) {
   // the opening plays on the way down to the guide, never over a page of it
   if (on && !activePage) {
     screen.setClip("intro").then(() => screen.play());
+    FourScreen.preload(["take"]).catch(() => {});
   }
 }
 screen.addEventListener("ended", () => {
@@ -104,7 +125,7 @@ screen.addEventListener("ended", () => {
 });
 
 if (reduce) {
-  device.progress = 1;
+  setProgress(1);
   power(true);
 } else {
   ScrollTrigger.create({
@@ -112,7 +133,7 @@ if (reduce) {
     start: "top top",
     end: "bottom bottom",
     onUpdate: (st) => {
-      device.progress = st.progress;
+      setProgress(st.progress);
       power(st.progress > 0.8);
     },
   });
@@ -133,11 +154,11 @@ ScrollTrigger.create({
   end: "top 20%",
   onUpdate: (st) => {
     if (desktop.matches) {
-      device.shift = st.progress;
-      device.style.opacity = "1";
+      setShift(st.progress);
+      deviceEl.style.opacity = "1";
     } else {
-      device.shift = 0;
-      device.style.opacity = String(1 - st.progress);
+      setShift(0);
+      deviceEl.style.opacity = String(1 - st.progress);
     }
   },
 });
@@ -147,7 +168,7 @@ ScrollTrigger.create({
   start: "top 80%",
   end: "top 20%",
   onUpdate: (st) => {
-    if (desktop.matches) device.style.opacity = String(1 - st.progress * 0.8);
+    if (desktop.matches) deviceEl.style.opacity = String(1 - st.progress * 0.8);
   },
 });
 
@@ -164,9 +185,12 @@ const io = new IntersectionObserver(
       const clips = el.dataset.clips!.split(" ");
       screen.setPlaylist(clips)?.then(() => screen.play());
       focusScreen.setPlaylist(clips);
-      // decode the next page's clips while this one is read, so the switch has nothing to wait for
-      const next = (el.nextElementSibling as HTMLElement | null)?.dataset.clips;
-      if (next) idle(() => FourScreen.preload(next.split(" ")).catch(() => {}));
+      // decode the clips of the pages on both sides while this one is read,
+      // so a switch either way has nothing to wait for
+      for (const sib of [el.nextElementSibling, el.previousElementSibling]) {
+        const ids = (sib as HTMLElement | null)?.dataset.clips;
+        if (ids) idle(() => FourScreen.preload(ids.split(" ")).catch(() => {}));
+      }
     }
   },
   { rootMargin: "-45% 0px -50% 0px" },
@@ -214,7 +238,7 @@ copy.addEventListener("click", async () => {
 // first scroll of the page never waits on a decode
 const idle = (f: () => void) =>
   ((window as any).requestIdleCallback ? (window as any).requestIdleCallback(f, { timeout: 2000 }) : setTimeout(f, 200));
-device.ready.then(() => idle(() => FourScreen.preload(["intro", "take"]).catch(() => {})));
+deviceReady.then(() => idle(() => FourScreen.preload(["intro", "take"]).catch(() => {})));
 const later = [...new Set([...PAGES, ...VOICES, ...AUTOMATA].flatMap((p) => p.clips))];
 const nearGuide = new IntersectionObserver(
   ([e]) => {

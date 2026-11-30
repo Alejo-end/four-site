@@ -3,23 +3,24 @@
   "width": 128,
   "height": 64,
   "clips": [
-    { "id": "intro", "page": "SPLASH", "file": "intro.png", "frames": 23, "loop_start": 23, "caption": "The opening: four bars rise, one for each track, and the name lands on them." },
-    { "id": "take", "page": "TAKE", "file": "take.png", "frames": 60, "loop_start": 9, "caption": "TAKE records track 2 in real time: the write head lays the take down, the seconds count, the IN meter moves. Then the take closes and its window snaps to it." },
+    { "id": "intro", "page": "SPLASH", "file": "intro.png", "frames": 23, "loop_start": 23, "caption": "The opening: four bars rise, one for each track, the name lands on them, and the bars fly up into the header's four track cells." },
+    { "id": "take", "page": "TAKE", "file": "take.png", "frames": 172, "loop_start": 2, "caption": "TAKE records track 2 in real time: K2 arms, the write head lays the take down, the seconds count and the input shows as two 1 px lines. K2 closes the take and its window snaps to it. K1+K3 held erases it." },
     { "id": "voice_play", "page": "VOICE", "file": "voice_play.png", "frames": 54, "loop_start": 9, "caption": "VOICE in PLAY with erosion: the wave ages in flecks, GEN counts the passes and the bar under it fills as the erosion head crosses the window." },
     { "id": "voice_grain", "page": "VOICE", "file": "voice_grain.png", "frames": 54, "loop_start": 9, "caption": "VOICE in GRAIN: the cloud of grains sits on the read head, as many and as long as DENSITY and SIZE say, scattered over the stereo field." },
     { "id": "voice_warp", "page": "VOICE", "file": "voice_warp.png", "frames": 54, "loop_start": 9, "caption": "VOICE in WARP: the time-stretch's overlapped window ghosts behind the wave and wobbles with the warp's randomness." },
     { "id": "voice_pv", "page": "VOICE", "file": "voice_pv.png", "frames": 54, "loop_start": 9, "caption": "VOICE in PV: the phase vocoder, drawn as spectral columns that drift with the scan." },
+    { "id": "voice_live", "page": "VOICE", "file": "voice_live.png", "frames": 54, "loop_start": 9, "caption": "VOICE in GRAIN with the source LIVE: the ring writes the input round the window, the grains read behind the write head, and the feedback sends the grains back into the ring." },
     { "id": "voice_cloud", "page": "VOICE", "file": "voice_cloud.png", "frames": 54, "loop_start": 9, "caption": "VOICE in CLOUD: the Clouds granulator, each grain scattered around the pan." },
     { "id": "tracks", "page": "TRACKS", "file": "tracks.png", "frames": 57, "loop_start": 9, "caption": "TRACKS, the hub: four tracks, each with its own take, voice, window and level. E2 walks the focus that the other pages edit." },
     { "id": "tracks_sends", "page": "TRACKS", "file": "tracks_sends.png", "frames": 57, "loop_start": 9, "caption": "TRACKS with K1 held: the sends. A row is where a sound comes from, a column where it goes: another track, the delay or the reverb." },
     { "id": "tape", "page": "TAPE", "file": "tape.png", "frames": 57, "loop_start": 9, "caption": "TAPE, the loop deck: the reels turn at the tape's rate and the head crosses the loop that was recorded on it." },
     { "id": "filter", "page": "FILTER", "file": "filter.png", "frames": 54, "loop_start": 9, "caption": "FILTER: the cutoff sweeps down and back up with the resonance high; the curve is the filter's real response." },
-    { "id": "effect", "page": "EFFECT", "file": "effect.png", "frames": 99, "loop_start": 9, "caption": "EFFECT: K3 steps the slot through CHORUS, FLANGE, WOBBLE, RESON, RING and ECHO; each draws the way it moves the sound." },
+    { "id": "effect", "page": "EFFECT", "file": "effect.png", "frames": 144, "loop_start": 9, "caption": "EFFECT: K3 steps the slot through its nine types, CHORUS, FLANGE, WOBBLE, RESON, RING, ECHO, PITCH, SHIFT and VOWEL; each is a machine drawn the way it moves the sound." },
     { "id": "delay", "page": "DELAY", "file": "delay.png", "frames": 54, "loop_start": 9, "caption": "DELAY: the onset and its echoes, as far apart as the time and as many as the feedback lets through." },
-    { "id": "reverb", "page": "REVERB", "file": "reverb.png", "frames": 51, "loop_start": 9, "caption": "REVERB: the tracks that send stand at the corners; each pulse spreads through the room's four squares, and shimmer motes climb off the outer one." },
-    { "id": "mix", "page": "MIX", "file": "mix.png", "frames": 54, "loop_start": 9, "caption": "MIX, the console: the input meter, the engine deck and the tape deck at their real gains across the crossfade, and the master meter." },
+    { "id": "reverb", "page": "REVERB", "file": "reverb.png", "frames": 51, "loop_start": 9, "caption": "REVERB: four rooms as wide as the screen, one inside the other. Each pulse spreads from the inner room out, shimmer motes climb through them, and the sends row on the floor shows what tracks 1 to 3 send." },
+    { "id": "mix", "page": "MIX", "file": "mix.png", "frames": 54, "loop_start": 9, "caption": "MASTER: four rows, IN, ENG, TAPE and OUT, at their real levels, and the crossfade between the engine and the tape as one upright fader that swings." },
     { "id": "pads", "page": "PADS", "file": "pads.png", "frames": 49, "loop_start": 9, "caption": "PADS: the take in eight slices. The sequencer steps through them; the pad it plays lights and its step stands tall." },
-    { "id": "motion", "page": "MOTION", "file": "motion.png", "frames": 54, "loop_start": 9, "caption": "MOTION: a recorded gesture plays back on its lanes, and the modulators below swing their knobs; a dot shows where each one is now." },
-    { "id": "scene", "page": "SCENE", "file": "scene.png", "frames": 54, "loop_start": 9, "caption": "SCENE: eight slots of stored states. E3 fades from A, slot 1, toward B, slot 4, and back." }
+    { "id": "motion", "page": "MOTION", "file": "motion.png", "frames": 54, "loop_start": 9, "caption": "MOTION: a recorded gesture plays back on its lanes under one needle, and below them each modulator is a row of words with its shape: LFO1 swings the resonance once a loop." },
+    { "id": "scene", "page": "SCENE", "file": "scene.png", "frames": 54, "loop_start": 9, "caption": "SCENE: eight slots of stored states. K1+E3 fades from A, slot 1, toward B, slot 4, and back." }
   ]
 }

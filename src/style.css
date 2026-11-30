@@ -118,6 +118,7 @@ main { position: relative; z-index: 1; }
 .moves dl { margin: 0; display: grid; gap: 14px; }
 .moves dt { font-weight: 600; color: var(--cap); }
 .moves dd { margin: 2px 0 0; }
+.untried { color: var(--mute); }
 
 #outro { position: relative; z-index: 2; padding: 64px var(--gutter) max(64px, env(safe-area-inset-bottom)); max-width: calc(var(--measure) + 2 * var(--gutter)); }
 .install { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 16px 0 20px; }

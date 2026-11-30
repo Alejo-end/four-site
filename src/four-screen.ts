@@ -9,6 +9,10 @@
 //   el.setClip("voice_grain") / el.setPlaylist(["voice_play", "voice_grain"])
 //   el.play() / el.pause() / el.canvas (a 128 x 64 canvas, for a 3D texture)
 //   "frame" event after each painted frame
+//
+// A clip change never cuts: the new clip waits until its sheet is decoded (the
+// old frame holds meanwhile), then the old frame crossfades into the new one
+// over XF frames, the way four's own screen fades (four frames over the greys).
 
 export type Clip = {
   id: string;
@@ -22,6 +26,7 @@ type ClipIndex = { fps: number; width: number; height: number; clips: Clip[] };
 
 const W = 128;
 const H = 64;
+const XF = 4; // frames of crossfade at a clip change
 const DARK = [7, 7, 8];
 const LIT = [246, 236, 214];
 
@@ -100,6 +105,10 @@ export class FourScreen extends HTMLElement {
   private loops = 0;
   private want = 0; // the newest clip request wins
   private advancing = false; // a playlist is loading its next clip
+  private shown = new Uint8Array(W * H); // the levels on the screen now
+  private from = new Uint8Array(W * H); // the frame a crossfade leaves
+  private xf = 0; // crossfade frames still to paint
+  private painted = false; // something is on the screen to fade from
   loopsPerClip = 2;
 
   constructor() {
@@ -165,6 +174,10 @@ export class FourScreen extends HTMLElement {
     this.frame = -1;
     this.acc = 0;
     this.loops = 0;
+    if (this.painted && this.playing && !reduceMotion()) {
+      this.from.set(this.shown);
+      this.xf = XF;
+    }
     this.paint(reduceMotion() ? Math.min(clip.loop_start, clip.frames - 1) : 0);
   }
 
@@ -235,7 +248,21 @@ export class FourScreen extends HTMLElement {
     const o = f * W * H;
     const lv = this.levels;
     const px = this.px;
-    for (let i = 0; i < W * H; i++) px[i] = PALETTE[lv[o + i]];
+    const sh = this.shown;
+    if (this.xf > 0) {
+      // the old frame gives way to the new one in level steps
+      const k = 1 - this.xf / (XF + 1);
+      const from = this.from;
+      for (let i = 0; i < W * H; i++) {
+        const l = Math.round(from[i] + (lv[o + i] - from[i]) * k);
+        sh[i] = l;
+        px[i] = PALETTE[l];
+      }
+      this.xf--;
+    } else {
+      for (let i = 0; i < W * H; i++) px[i] = PALETTE[(sh[i] = lv[o + i])];
+    }
+    this.painted = true;
     this.g.putImageData(this.img, 0, 0);
     this.dispatchEvent(new Event("frame"));
   }

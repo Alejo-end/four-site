@@ -20,12 +20,12 @@ export const PAGES: Page[] = [
     does: "Record up to a minute onto the track, then choose the part that loops.",
     keys: [
       { key: "K2", word: "REC", says: "Tap to record, tap again to stop. Or hold it and record just that long." },
-      { key: "K3", word: "SNAP", says: "Open the loop to the whole take, and back. Hold to undo the last change to the take. On an empty track K3 is LOAD: pick a file from the norns." },
+      { key: "K3", word: "SNAP", says: "Open the loop to the whole take, and back. Hold to undo the last change to the take. On an empty track K3 is LOAD: pick a file from the norns (not yet tried on the device)." },
       { key: "E2", word: "START", says: "Move the start of the loop." },
       { key: "E3", word: "END", says: "Move the end." },
     ],
     shift:
-      "Hold K1 and E2 slides the whole loop along the take. E3 picks the source of the next take: IN (the line input), another track, or MIX, everything you hear.",
+      "Hold K1 and E2 slides the whole loop along the take. E3 picks the source of the next take: IN (the line input), another track, or MIX, the tracks together before the limiter, without the tape loop.",
     picture:
       "The take's waveform, with the loop between its brackets. The box at the top left names the source. While you record, the flag writes the take, the seconds count at the top right and two thin lines at the bottom show your input level.",
     clips: ["take"],
@@ -35,7 +35,7 @@ export const PAGES: Page[] = [
     name: "VOICE",
     does: "How the track reads its take: as tape, as grains, stretched, as a spectrum, or through Clouds. GRAIN can also read the line input live, with no take.",
     keys: [
-      { key: "K2", word: "FRZ", says: "Freeze GRAIN, PV or CLOUD where they are. In PLAY on track 1 this key is HEAL. On live grains it is LOCK." },
+      { key: "K2", word: "FRZ", says: "Freeze GRAIN, PV or CLOUD where they are. In PLAY on track 1 this key is HEAL. On live grains it is LOCK. On an empty track the page says EMPTY - K2 REC, and K2 records." },
       { key: "K3", word: "VOICE", says: "Next voice. Hold for the picker: a wheel of the voices on E3, and the voice changes once when you let go." },
       { key: "E2", word: "SPEED", says: "Speed. Grain size in GRAIN and CLOUD, the window in WARP." },
       { key: "E3", word: "PITCH", says: "Pitch. Density in GRAIN and CLOUD, randomness in WARP, the distance behind the input on live grains." },
@@ -44,20 +44,20 @@ export const PAGES: Page[] = [
       "Hold K1 for a second pair, which depends on the voice: speed and pitch in WARP and CLOUD, jitter and detune in GRAIN, feedback and pitch on live grains, erosion and wear in PLAY on track 1.",
     picture:
       "The voice's name is the box at the top left, and each voice draws how it reads the take. PLAY is the wave with a comet behind the head, GRAIN the grains over a dim take, WARP its overlapping windows, PV the columns of its spectrum, CLOUD soft blocks.",
-    clips: ["voice_play", "voice_grain", "voice_warp", "voice_pv", "voice_cloud"],
+    clips: ["voice_play", "voice_grain", "voice_live", "voice_warp", "voice_pv", "voice_cloud"],
   },
   {
     id: "tracks",
     name: "TRACKS",
-    does: "All four tracks in one list, with level, pan, mute and solo. This is where you pick the track that TAKE, VOICE, FILTER and EFFECT edit.",
+    does: "All four tracks in one list, with level, mute and solo, and each pan drawn. This is where you pick the track that TAKE, VOICE, FILTER and EFFECT edit. The pan is set with K1 + E1 on another page, or in PARAMS.",
     keys: [
-      { key: "K2", word: "MUTE", says: "Tap to mute the track. The loop runs on under the mute. Hold for solo, until you let go." },
+      { key: "K2", word: "MUTE", says: "Tap to mute the track. The loop runs on under the mute. Hold for solo, until you let go. On a track that is off, K2 switches it on." },
       { key: "K3", word: "VOICE", says: "Its next voice. Hold for the picker, where OFF switches the track off and frees its CPU." },
       { key: "E2", word: "TRACK", says: "Pick a track." },
       { key: "E3", word: "LEVEL", says: "How loud it is, in steps of 0.5 dB." },
     ],
     shift:
-      "Hold K1 for the sends. E2 picks where to (another track, D for the delay, R for the reverb) and E3 how much. Every send starts at zero. Hold K1 + K3 twice to copy one track's sound onto another.",
+      "Hold K1 for the sends. E2 picks where to (another track, D for the delay, R for the reverb) and E3 how much. Every send starts at zero. To copy one track's sound onto another, hold K1 + K3 on the source, pick the target with E2, and hold K1 + K3 again.",
     picture:
       "A row per track: its number, its voice, its loop on the take with a moving head, its pan and its level. The bright bar is a meter of how loud the track is now, so you can balance the four by eye.",
     clips: ["tracks", "tracks_sends"],
@@ -101,7 +101,7 @@ export const PAGES: Page[] = [
       { key: "K2", word: "ON", says: "Effect on or off." },
       { key: "K3", word: "TYPE", says: "Next type. Hold for the picker: E2 picks the slot and E3 its type." },
       { key: "E2", word: "AMOUNT", says: "How much." },
-      { key: "E3", word: "RATE", says: "How fast. On the resonator it is the note, on PITCH the step, on SHIFT the hertz, on VOWEL the vowel." },
+      { key: "E3", word: "RATE", says: "How fast. On the resonator it is the note, on RING the frequency, on ECHO the time, on PITCH the step, on SHIFT the hertz, on VOWEL the vowel." },
     ],
     shift: "Hold K1 for the second slot's amount and rate. The picture moves to that slot with your hand.",
     picture:
@@ -114,7 +114,7 @@ export const PAGES: Page[] = [
     does: "The shared delay. It hears only the tracks that send to it.",
     keys: [
       { key: "K2", word: "INF", says: "Feedback to the top, so the echoes hang. Tap again to let go." },
-      { key: "K3", word: "KILL", says: "Mute the echoes. Hold K3 and turn E2 to send the track into the delay. E3 picks another track." },
+      { key: "K3", word: "KILL", says: "Mute the echoes. Hold K3 and turn E2 to send the track into the delay. E3 picks another track. With the delay up and nothing sent, the page says NO SEND - K3+E2." },
       { key: "E2", word: "WET", says: "How loud the echoes are. The first turn up from zero also sends the track in focus at half." },
       { key: "E3", word: "FEEDBACK", says: "How many come back." },
     ],
@@ -129,7 +129,7 @@ export const PAGES: Page[] = [
     does: "The shared room. Like the delay, it only hears the tracks that send to it.",
     keys: [
       { key: "K2", word: "WASH", says: "Stretch the decay to nearly forever." },
-      { key: "K3", word: "BLOOM", says: "More shimmer. The tail climbs in octaves. Hold K3 and turn E2 to send the track into the reverb." },
+      { key: "K3", word: "BLOOM", says: "More shimmer. The tail climbs in octaves. Hold K3 and turn E2 to send the track into the reverb. With nothing sent, the page says NO SEND - K3+E2." },
       { key: "E2", word: "WET", says: "How loud the tail is. The first turn up from zero also sends the track in focus at half." },
       { key: "E3", word: "DECAY", says: "How long it rings." },
     ],
@@ -222,8 +222,8 @@ export const VOICES: Machine[] = [
   {
     id: "m-live",
     name: "LIVE",
-    text: "GRAIN with the line input as its source, so it needs no take. Hold K3, turn to GRAIN and set its source to LIVE. The track writes the input round its loop, and the grains read behind the write head: E3 sets how far behind, by hand or in beats on the clock. Feedback sends the grains back into the loop. K2 is LOCK: nothing more is written, and what the loop holds is now a take that every voice can play.",
-    clips: ["voice_grain"],
+    text: "GRAIN with the line input as its source, so it needs no take. Hold K3, turn to GRAIN, and turn the SRC row to LIVE with E2. The track writes the input round its loop, and the grains read behind the write head: E3 sets how far behind, by hand or in beats on the clock. Feedback sends the grains back into the loop. K2 is LOCK: nothing more is written, and what the loop holds is now a take that every voice can play.",
+    clips: ["voice_live"],
   },
   {
     id: "m-warp",
@@ -256,19 +256,19 @@ export const AUTOMATA: Machine[] = [
   {
     id: "m-lfo",
     name: "MODULATORS",
-    text: "Eight of them, each on any track. A modulator swings the sound around where you left the knob, and the knob itself stays put. The shapes are sine, triangle, square, ramp, random, ENV and PRESS, the pressure of a MIDI keyboard. ENV follows the input or one of the tracks, so a kick on track 1 can duck track 2.",
+    text: "Eight of them, each on any track. A modulator swings the sound around where you left the knob, and the knob itself stays put. The shapes are sine, triangle, square, ramp, random, ENV and PRESS, the pressure of a MIDI keyboard (not yet tried with one). ENV follows the input or one of the tracks, so a kick on track 1 can duck track 2.",
     clips: ["motion"],
   },
   {
     id: "m-motion",
     name: "MOTION",
-    text: "Records what your hands do to the knobs and plays it back as a loop. Arm it from any page with a double tap of K1. With a pass length in bars it closes itself and stays on the clock.",
+    text: "Records what your hands do to the knobs and plays it back as a loop. Arm it from any page with a double tap of K1 (not yet tried on the device). With a pass length in bars it closes itself and stays on the clock.",
     clips: ["motion"],
   },
   {
     id: "m-chain",
     name: "CHAIN",
-    text: "Scenes that follow each other. After a scene lands, four counts a number of bars, then moves to the next filled slot, to a random one, or lands the same scene again, with a chance you set. A MIDI Program Change can recall the eight slots too.",
+    text: "Scenes that follow each other. After a scene lands, four counts a number of bars, then moves to the next filled slot, to a random one, or lands the same scene again, with a chance you set. A MIDI Program Change can recall the eight slots too, once program change is on in PARAMS (not yet tried with gear).",
     clips: ["scene"],
   },
   {
@@ -280,7 +280,7 @@ export const AUTOMATA: Machine[] = [
   {
     id: "m-autosample",
     name: "AUTOSAMPLE",
-    text: "Turns other gear into a multisample. four plays every note of a range out of a MIDI port, records what comes back on the input into one take, and cuts each note on its attack. A MIDI keyboard then plays the take, each key from the nearest sampled note.",
+    text: "Turns other gear into a multisample. four plays every note of a range out of a MIDI port, records what comes back on the input into one take, and cuts each note on its attack. A MIDI keyboard then plays the take, each key from the nearest sampled note. Not yet tried with gear.",
     clips: ["take"],
   },
 ];
