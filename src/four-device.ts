@@ -363,6 +363,7 @@ export class FourDevice extends HTMLElement {
       const l = layerOf(obj.name);
       if (l === "lid") obj.visible = false;
       else {
+        if (/^Knob_/i.test(obj.name)) this.encoderKnob(obj, U);
         this.material(obj);
         // the board only takes shadows: it is inside, and its many triangles stay out of the shadow pass
         const cast = l !== "board" && !/^Screen_window/i.test(obj.name);
@@ -456,6 +457,76 @@ export class FourDevice extends HTMLElement {
   }
 
   // materials chosen by part, over the CAD's own colours
+  // An encoder knob in the manner of a studio groovebox: an endless encoder needs no
+  // pointer, so the knob is a dense cylinder of fine knurls under a smooth top with a
+  // soft chamfer. It is built in place of the model's knob, at the model's size.
+  private encoderKnob(knob: THREE.Object3D, U: THREE.Vector3) {
+    knob.updateMatrixWorld(true);
+    const inv = new THREE.Matrix4().copy(knob.matrixWorld).invert();
+    // the up axis in the knob's own frame
+    const up = U.clone().transformDirection(inv);
+    const qUp = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), up);
+    const qIn = qUp.clone().invert();
+    // the old knob's extent in a frame whose y is the up axis
+    const box = new THREE.Box3();
+    const v = new THREE.Vector3();
+    knob.traverse((o) => {
+      for (let a: THREE.Object3D | null = o; a && a !== knob; a = a.parent) if (/^Pointer_/i.test(a.name)) { o.visible = false; return; }
+      const mesh = o as THREE.Mesh;
+      if (!mesh.isMesh) return;
+      const pos = mesh.geometry.getAttribute("position");
+      const m = new THREE.Matrix4().multiplyMatrices(inv, mesh.matrixWorld);
+      for (let i = 0; i < pos.count; i++) box.expandByPoint(v.fromBufferAttribute(pos, i).applyMatrix4(m).applyQuaternion(qIn));
+      mesh.visible = false;
+    });
+    for (const c of knob.children) if (/^Pointer_/i.test(c.name)) c.visible = false;
+    if (box.isEmpty()) return;
+    const size = box.getSize(new THREE.Vector3());
+    // the model's knob frame is in metres: build in mm and scale down
+    const k = 1000;
+    const R = (Math.min(size.x, size.z) / 2) * k;
+    const H = size.y * k;
+    const centre = box.getCenter(new THREE.Vector3());
+
+    // the knurl: 48 narrow grooves between wide lands, 0.32 mm deep
+    const N = 48, S = 12, depth = 0.32;
+    const shape = new THREE.Shape();
+    for (let i = 0; i <= N * S; i++) {
+      const t = (i / (N * S)) * Math.PI * 2;
+      const g = Math.pow(0.5 + 0.5 * Math.cos(N * t), 6);
+      const r = R - depth * g;
+      if (i === 0) shape.moveTo(r, 0); else shape.lineTo(Math.cos(t) * r, Math.sin(t) * r);
+    }
+    const bevel = Math.min(0.7, R * 0.09);
+    const bodyH = H * 0.86;
+    const body = new THREE.ExtrudeGeometry(shape, {
+      depth: bodyH - bevel, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel * 0.85, bevelOffset: -bevel * 0.85, bevelSegments: 4, curveSegments: 1,
+    });
+    body.rotateX(-Math.PI / 2); // extruded along +z: stand it on y
+    body.computeVertexNormals();
+    // the top: a smooth disc inside the knurl, with a fine step down to it
+    const topR = R - bevel * 1.6;
+    const top = new THREE.CylinderGeometry(topR, topR, H - bodyH, 96, 1);
+    top.translate(0, bodyH + (H - bodyH) / 2 - bevel * 0.5, 0);
+    // a dark ring at the base, where the knob meets the panel
+    const skirt = new THREE.CylinderGeometry(R + 0.2, R + 0.45, 0.5, 96, 1);
+    skirt.translate(0, 0.25, 0);
+
+    const rubber = new THREE.MeshPhysicalMaterial({ color: 0x17181b, roughness: 0.58, metalness: 0, specularIntensity: 0.55, sheen: 0.35, sheenRoughness: 0.7, sheenColor: 0x9aa0a8 });
+    const face = new THREE.MeshPhysicalMaterial({ color: 0x2a2b2f, roughness: 0.42, metalness: 0, specularIntensity: 0.8, sheen: 0.4, sheenRoughness: 0.6, sheenColor: 0xb8bec6 });
+    const base = new THREE.MeshStandardMaterial({ color: 0x08090a, roughness: 0.8 });
+    const g = new THREE.Group();
+    for (const [geo, mat] of [[body, rubber], [top, face], [skirt, base]] as const) {
+      const m = new THREE.Mesh(geo, mat);
+      m.userData.keep = true;
+      g.add(m);
+    }
+    g.scale.setScalar(1 / k);
+    g.quaternion.copy(qUp);
+    g.position.copy(new THREE.Vector3(centre.x, box.min.y, centre.z).applyQuaternion(qUp));
+    knob.add(g);
+  }
+
   private material(obj: THREE.Object3D) {
     const name = obj.name;
     // Prusament PETG black, printed at 0.10 mm: a satin cover and a slightly more matte
@@ -487,7 +558,7 @@ export class FourDevice extends HTMLElement {
     const m = pick();
     obj.traverse((o) => {
       const mesh = o as THREE.Mesh;
-      if (!mesh.isMesh) return;
+      if (!mesh.isMesh || mesh.userData.keep) return;
       // a pointer hung on its knob keeps the pointer's light finish
       for (let a = o.parent; a && a !== obj; a = a.parent) {
         if (/^Pointer_/i.test(a.name)) {
