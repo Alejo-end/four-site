@@ -105,7 +105,7 @@ export const PAGES: Page[] = [
     ],
     shift: "Hold K1 for the second slot's amount and rate. The picture moves to that slot with your hand.",
     picture:
-      "Each type is a small machine: a rope of two copies for chorus, a plate that turns untrue for wobble, a string for the resonator, a twisting ribbon for ring, a hall of frames for echo, a barber pole for shift, a mouth for vowel. The slot you turn gets the large stage, with its two values in numbers under it.",
+      "Each type is a small machine: a bare wire with the sound on it for OFF, a rope of two copies for chorus, a plate that turns untrue for wobble, a string for the resonator, a twisting ribbon for ring, a hall of frames for echo, a barber pole for shift, a mouth for vowel. The slot you turn gets the large stage, with its two values in numbers under it.",
     clips: ["effect"],
   },
   {
