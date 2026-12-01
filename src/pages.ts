@@ -43,7 +43,7 @@ export const PAGES: Page[] = [
     shift:
       "Hold K1 for a second pair, which depends on the voice: speed and pitch in WARP and CLOUD, jitter and detune in GRAIN, feedback and pitch on live grains, erosion and wear in PLAY on track 1.",
     picture:
-      "The voice's name is the box at the top left, and under it each voice is a small machine drawn from the take and the knobs: PLAY a tape head with the take running through it, GRAIN a nozzle that sprays grains, WARP windows that read the take and play it at an even pace, PV the spectrum the head reads, CLOUD soft blocks, live grains a ring that the input is written round. Under the machine the two knobs read in numbers, and a thin line shows the loop in the 60 seconds with the head on it.",
+      "The voice's name is the box at the top left, and under it each voice is a small machine drawn from the take and the knobs: PLAY a playhead with the take running through it as a comb of fine bars, GRAIN a spray of grains that leave the head and settle in lanes, WARP bell windows that read the take and play it at an even pace, PV the spectrum the head reads, CLOUD light on a matrix of dots, live grains a loop that the input is written round. Under the machine the two knobs read in numbers, and a thin line shows the loop in the 60 seconds with the head on it.",
     clips: ["voice_play", "voice_grain", "voice_live", "voice_warp", "voice_pv", "voice_cloud"],
   },
   {
@@ -210,25 +210,25 @@ export const VOICES: Machine[] = [
   {
     id: "m-play",
     name: "PLAY",
-    text: "The take as a tape loop. SPEED and PITCH both work like varispeed, and at pitch 1 you hear the recording bit for bit. On the screen the take runs through a tape head at its own speed, with a cut where the loop joins. Track 1 can also erode: every pass rewrites the loop a little darker and quieter, the tape loses flecks, until you press HEAL.",
+    text: "The take as a tape loop. SPEED and PITCH both work like varispeed, and at pitch 1 you hear the recording bit for bit. On the screen the take is a comb of fine bars that runs through a hairline playhead at its own speed, with a comet behind the head and a line where the loop joins. Track 1 can also erode: every pass rewrites the loop a little darker and quieter, the bars lose flecks, until you press HEAL.",
     clips: ["voice_play"],
   },
   {
     id: "m-grain",
     name: "GRAIN",
-    text: "Short slices of the take in stereo pairs, sprayed around the play head: on the screen they fly out of the head and land across the stereo field. The timing goes from a steady pulse to pure chance. E2 is the grain size, E3 the density, and with the plugin the cloud holds up to 48 pairs. Three randoms sit in the picker: a chance that a grain plays backwards, a scale that the pitch spread snaps to, and a random level for each grain.",
+    text: "Short slices of the take in stereo pairs, sprayed around the play head: on the screen they leave the head and settle in lanes across the stereo field. The timing goes from a steady pulse to pure chance. E2 is the grain size, E3 the density, and with the plugin the cloud holds up to 48 pairs. Three randoms sit in the picker: a chance that a grain plays backwards, a scale that the pitch spread snaps to, and a random level for each grain.",
     clips: ["voice_grain"],
   },
   {
     id: "m-live",
     name: "LIVE",
-    text: "GRAIN with the line input as its source, so it needs no take. Hold K3, turn to GRAIN, and turn the SRC row to LIVE with E2. The track writes the input round its loop, and the grains read behind the write head: E3 sets how far behind, by hand or in beats on the clock. Feedback sends the grains back into the loop. K2 is LOCK: nothing more is written, and what the loop holds is now a take that every voice can play. On the screen the loop is a ring, bright where the input was just written, and the grains spray out of it behind the flag.",
+    text: "GRAIN with the line input as its source, so it needs no take. Hold K3, turn to GRAIN, and turn the SRC row to LIVE with E2. The track writes the input round its loop, and the grains read behind the write head: E3 sets how far behind, by hand or in beats on the clock. Feedback sends the grains back into the loop. K2 is LOCK: nothing more is written, and what the loop holds is now a take that every voice can play. On the screen the loop has two straight runs and two round ends, bright where the input was just written, and the grains fly into its middle behind the flag.",
     clips: ["voice_live"],
   },
   {
     id: "m-warp",
     name: "WARP",
-    text: "Change the speed, keep the pitch. Every new grain starts where the last one would have carried on, so the waves meet in phase and nothing flutters. On the screen the windows play an even step apart, and lines lead up to where each one reads: crowded when slow, apart when fast. E2 sets the window, and speed and pitch sit under K1.",
+    text: "Change the speed, keep the pitch. Every new grain starts where the last one would have carried on, so the waves meet in phase and nothing flutters. On the screen the windows are bells that play an even step apart, and ticks above show where each one reads: crowded when slow, apart when fast. E2 sets the window, and speed and pitch sit under K1.",
     clips: ["voice_warp"],
   },
   {
@@ -240,7 +240,7 @@ export const VOICES: Machine[] = [
   {
     id: "m-cloud",
     name: "CLOUD",
-    text: "CLOUD is Mutable Instruments Clouds, for washes and smears. On the screen it is soft blocks that swell, drift and fade. E2 and E3 are size and density, and K1 gives you speed and pitch.",
+    text: "CLOUD is Mutable Instruments Clouds, for washes and smears. On the screen it is puffs of light that swell, drift and fade on a matrix of dots. E2 and E3 are size and density, and K1 gives you speed and pitch.",
     clips: ["voice_cloud"],
   },
 ];
