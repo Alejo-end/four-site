@@ -1,3 +1,4 @@
+declare const __BUILD__: string;
 // <four-screen>: plays four's real screen, frame by frame.
 //
 // The frames come from four's own offscreen renderer (test/uisim/export_clips.lua
@@ -49,7 +50,7 @@ let indexPromise: Promise<ClipIndex> | null = null;
 const levelCache = new Map<string, Promise<Uint8Array>>();
 
 export function clipIndex(): Promise<ClipIndex> {
-  indexPromise ??= fetch(`${base()}clips.json`).then((r) => {
+  indexPromise ??= fetch(`${base()}clips.json?v=${__BUILD__}`, { cache: "no-cache" }).then((r) => {
     if (!r.ok) throw new Error(`clips.json: ${r.status}`);
     return r.json();
   });
@@ -116,7 +117,8 @@ async function decodeHere(url: string): Promise<Uint8Array> {
 function loadLevels(clip: Clip): Promise<Uint8Array> {
   let p = levelCache.get(clip.id);
   if (!p) {
-    const url = new URL(`${base()}${clip.file}`, location.href).href;
+    // the build stamp in the URL: a browser never keeps a strip from an older deploy
+    const url = new URL(`${base()}${clip.file}?v=${__BUILD__}`, location.href).href;
     const wk = decodeWorker();
     p = wk
       ? new Promise<Uint8Array>((resolve, reject) => {

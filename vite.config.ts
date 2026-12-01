@@ -26,6 +26,8 @@ function preloadCase(): Plugin {
 // GitHub Pages (set by the deploy workflow).
 export default defineConfig({
   base: process.env.BASE ?? "/",
+  // a stamp per build, added to the clip URLs (src/four-screen.ts)
+  define: { __BUILD__: JSON.stringify(Date.now().toString(36)) },
   plugins: [preloadCase()],
   build: { target: "es2022", assetsInlineLimit: 0, chunkSizeWarningLimit: 900 }, // three.js is most of it
   worker: { format: "es" },
