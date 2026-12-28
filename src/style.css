@@ -103,7 +103,7 @@ main { position: relative; z-index: 1; }
 .guide-text { padding: var(--s1) var(--gutter) 0; }
 .guide-intro { max-width: var(--measure); margin: var(--s3) 0 var(--s8); }
 /* one heading style for every section */
-.guide-intro h2, .moves h2, #outro h2, .machines h2, #inside h2 {
+.guide-intro h2, .moves h2, #outro h2, .machines h2, #inside h2, #compare h2 {
   font-size: var(--t-h2); line-height: 1.15; font-weight: 500; letter-spacing: -0.022em; color: var(--lit); margin: 0 0 var(--s2); text-wrap: balance;
 }
 .guide-intro p { margin: 0; color: var(--ink); }
@@ -243,3 +243,36 @@ dialog#focus .close {
 .maker { display: inline-flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; }
 .maker-mark { flex: none; width: 28px; height: 28px; color: var(--lit); }
 .maker:hover span { color: var(--cap); text-decoration: underline; }
+
+/* four and the Torso S-4: a table of thin rules. On a phone each row stacks,
+   so the page never scrolls sideways */
+#compare { position: relative; z-index: 2; padding: var(--s12) var(--gutter) 0; }
+#compare > * { max-width: var(--measure); }
+.compare-wrap { margin: var(--s4) 0 var(--s4); }
+.compare { width: 100%; border-collapse: collapse; font-size: 0.9375rem; line-height: 1.45; }
+.compare th, .compare td { text-align: left; vertical-align: top; padding: 12px var(--s2) 12px 0; border-top: 1px solid var(--rule); text-wrap: pretty; }
+.compare tbody tr:last-child > * { border-bottom: 1px solid var(--rule); }
+.compare thead th { padding-top: 0; border-top: 0; font-size: var(--t-small); font-weight: 500; letter-spacing: 0.01em; color: var(--mute); }
+.compare tbody th { font-weight: 500; color: var(--cap); width: 8rem; }
+.compare td { color: var(--ink); }
+.compare tbody tr { transition: background-color 0.2s var(--ease); }
+.compare tbody tr:hover { background: rgb(246 236 214 / 0.03); }
+.suits { margin: 0 0 var(--s2); text-wrap: pretty; }
+.suits b { font-weight: 500; color: var(--cap); }
+#compare .fine { margin: var(--s3) 0 0; }
+@media (max-width: 559px) {
+  .compare thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .compare, .compare tbody, .compare tr, .compare th, .compare td { display: block; width: auto; }
+  .compare tbody tr { padding: var(--s2) 0; border-top: 1px solid var(--rule); }
+  .compare tbody tr:last-child { border-bottom: 1px solid var(--rule); }
+  .compare tbody tr:last-child > * { border-bottom: 0; }
+  .compare th, .compare td { border-top: 0; padding: 0; }
+  .compare tbody th { width: auto; margin-bottom: var(--s1); }
+  .compare td { display: grid; grid-template-columns: 5.5rem 1fr; gap: var(--s2); padding: 4px 0; }
+  .compare td::before { content: attr(data-label); color: var(--mute); font-size: var(--t-small); }
+}
+@media (min-width: 960px) {
+  #compare { margin-left: auto; margin-right: var(--gutter); max-width: 520px; padding-right: 0; }
+  #compare > * { max-width: none; }
+  .compare tbody th { width: 7.5rem; }
+}
