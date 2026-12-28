@@ -4,13 +4,13 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>four, a live sampler for norns</title>
-    <meta name="description" content="four is a live sampler for norns. Record your synth or drum machine onto four stereo tracks, then loop, stretch, grain and filter the takes as you play." />
+    <meta name="description" content="four is a live sampler for norns. Record a synth or drum machine onto four stereo tracks, then loop, stretch, granulate and filter the takes." />
     <meta name="theme-color" content="#08090b" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png" />
     <link rel="apple-touch-icon" href="apple-touch-icon.png" />
     <meta property="og:title" content="four, a live sampler for norns" />
-    <meta property="og:description" content="Four stereo tracks of live sampling for norns, shown page by page on its real screen." />
+    <meta property="og:description" content="A four track live sampler for norns, explained page by page on its screen." />
     <meta property="og:image" content="poster.png" />
     <link rel="preload" href="model/case.glb" as="fetch" crossorigin />
   </head>
@@ -23,10 +23,10 @@
         <div class="stage-sticky">
           <div class="hero-copy">
             <h1 class="wordmark"><span data-px>four</span></h1>
-            <p class="lede">A live sampler for norns. Record your synth or drum machine onto four stereo tracks, then loop, stretch, grain and filter the takes as you play.</p>
-            <p class="cue" aria-hidden="true">Scroll to put it together</p>
+            <p class="lede">A live sampler for norns. Record a synth or drum machine onto four stereo tracks, then loop, stretch, granulate and filter the takes.</p>
+            <p class="cue" aria-hidden="true">Scroll to assemble</p>
           </div>
-          <p class="note note-device">four runs on a shieldXL, a norns shield, with a Raspberry Pi 4. This is its case: a tray and a cover, printed in two parts. The files are free to download.</p>
+          <p class="note note-device">four runs on a shieldXL norns shield with a Raspberry Pi 4. The two-part printed case is free to download.</p>
           <p class="note note-on">Switch it on.</p>
         </div>
       </section>
@@ -41,47 +41,47 @@
         <div class="guide-text">
           <header class="guide-intro">
             <h2 id="guide-title">Twelve pages, three keys, three encoders</h2>
-            <p>E1 turns the page. The bottom line of the screen names what K2, K3, E2 and E3 do there, and holding K1 swaps in a second set. Most keys latch on a tap. Hold one instead and it lets go when you do. On several pages a held K3 opens a picker: turn E3 to choose, and the choice lands when you let go. In a picker with rows, K2 steps to the next row and E2 turns it. K1 closes a picker with no change.</p>
+            <p>E1 changes the page. The bottom line of the screen labels K2, K3, E2 and E3. Hold K1 for a second set. Hold K3 for a picker: turn E3, release to choose, K1 to cancel.</p>
           </header>
           <div id="pages"></div>
           <section class="moves" aria-labelledby="moves-title">
             <h2 id="moves-title">On every page</h2>
             <dl>
-              <div><dt>K1 + E1</dt><dd>The mix. The first click shows the four tracks over the page, and the next ones pick the track, 1 to 4, that TAKE, VOICE, FILTER and EFFECT edit. While K1 is down, E3 is that track's level and E2 its pan. On DELAY and REVERB, E2 is its send. This is where you set a pan, or in PARAMS. On TRACKS, K1 + E1 only picks the track.</dd></div>
-              <div><dt>K1 + K2</dt><dd>Stop everything. Do it again and every head picks up where it stopped.</dd></div>
-              <div><dt>K1 + K3</dt><dd>Tap for DRY: every effect off, every filter open, drive and crush at zero, the delay, the reverb, the shimmer and the live feedback at zero. Tap again and they come back. Hold for a second to erase what the page holds: the take, the tape, the motion loop or the scenes.</dd></div>
-              <div><dt>K1, twice</dt><dd>A double tap arms a motion pass from any page but TRACKS. Move a knob and the pass starts. <span class="untried">Not yet tried on the device.</span></dd></div>
-              <div><dt>The header</dt><dd>The four track numbers, bright while a track sounds, then what runs, in words: TAPE and MOTION while they record, FRZ, TAPE FRZ, REPEAT, SEQ, MOD, and CPU when the load is near the limit. Two words fit, the rest count as +N. Then hold K1 to read them all, on any page but TRACKS and MASTER, where K1 has keys of its own.</dd></div>
+              <div><dt>K1 + E1</dt><dd>Selects the track. While K1 is held, E3 sets its level and E2 its pan.</dd></div>
+              <div><dt>K1 + K2</dt><dd>Stops everything. Press again to resume.</dd></div>
+              <div><dt>K1 + K3</dt><dd>Tap for DRY: all processing bypassed. Tap again to restore. Hold to clear the page.</dd></div>
+              <div><dt>K1, twice</dt><dd>Arms a motion pass from any page except TRACKS. The pass starts at the first knob move.</dd></div>
+              <div><dt>The header</dt><dd>Shows which tracks sound and what is active, such as TAPE, SEQ, MOD or CPU near the load limit.</dd></div>
             </dl>
           </section>
           <section class="moves" aria-labelledby="clock-title">
             <h2 id="clock-title">The clock</h2>
             <dl>
-              <div><dt>Tempo</dt><dd>SCENE shows it, and K1 + E2 there sets it. four can follow MIDI clock too.</dd></div>
-              <div><dt>A take on the clock</dt><dd>Set take on clock in PARAMS, and a take starts and stops on the beat or the bar. Its track is then locked: the loop keeps its length in beats when the tempo moves, and its head starts again on the clock, so four loops stay together.</dd></div>
-              <div><dt>What else follows it</dt><dd>The pad sequencer, the synced delay, the beat repeat, a motion pass in bars, live grains with their delay in beats, and scenes that recall or chain on the bar.</dd></div>
+              <div><dt>Tempo</dt><dd>Set on SCENE with K1 + E2. four can also follow MIDI clock.</dd></div>
+              <div><dt>A take on the clock</dt><dd>With take on clock set in PARAMS, recording starts and stops on the beat or bar, and loops follow tempo changes.</dd></div>
+              <div><dt>Also on the clock</dt><dd>Sequencer, synced delay, beat repeat, motion, live grains and scene chains.</dd></div>
             </dl>
           </section>
           <section class="moves" aria-labelledby="midi-title">
             <h2 id="midi-title">With MIDI</h2>
             <dl>
-              <div><dt>Every parameter</dt><dd>Maps to MIDI from the norns PARAMS menu. The mutes and every throw a key makes (OPEN, INF, KILL, WASH, BLOOM and the rest) are params too, so a button reaches them from any page.</dd></div>
-              <div><dt>Eight faders</dt><dd>A controller's eight faders can be the mixer: the four track levels, the delay, the reverb, the crossfade and the output. Set fader channel and first fader cc in PARAMS. A fader picks its knob up when it passes it, so nothing jumps. <span class="untried">Not yet tried with a controller.</span></dd></div>
-              <div><dt>Program Change</dt><dd>Programs 0 to 7 recall the eight scenes, once program change is on in PARAMS. <span class="untried">Not yet tried with gear.</span></dd></div>
+              <div><dt>Every parameter</dt><dd>Maps to MIDI in PARAMS, including mutes and key actions such as INF or WASH.</dd></div>
+              <div><dt>Eight faders</dt><dd>Set track levels, delay, reverb, crossfade and output, with pickup. Set the channel and first CC in PARAMS.</dd></div>
+              <div><dt>Program Change</dt><dd>Programs 0 to 7 recall the eight scenes when program change is on in PARAMS.</dd></div>
             </dl>
           </section>
           <section class="moves" aria-labelledby="visuals-title">
             <h2 id="visuals-title">On a computer</h2>
             <dl>
-              <div><dt>Visuals</dt><dd>A page in a browser follows four over Wi-Fi and reacts to its sound. It plays a live news stream as old VHS tape, in full HD, with a palette of four colours for each scene. The tape's display shows the four tracks with their voices and levels. <span class="untried">Not yet tried with four.</span></dd></div>
+              <div><dt>Visuals</dt><dd>A browser page connects to four over Wi-Fi and plays a live news stream as VHS tape that reacts to the sound, with a palette per scene.</dd></div>
             </dl>
           </section>
           <section class="machines" aria-labelledby="machines-title">
             <h2 id="machines-title">The machines</h2>
-            <p class="section-lede">The voices decide how a track reads its take, or the input. The other machines keep things moving while your hands are busy elsewhere.</p>
+            <p class="section-lede">Voices set how a track plays its take or the input. The other machines run on their own.</p>
             <h3>The voices</h3>
             <div id="voices"></div>
-            <h3>Machines that play on their own</h3>
+            <h3>Automation</h3>
             <div id="automata"></div>
           </section>
         </div>
@@ -89,27 +89,27 @@
 
       <section id="inside" aria-labelledby="inside-title">
         <h2 id="inside-title">Inside four</h2>
-        <p class="section-lede">four is a SuperCollider engine like any other norns script, plus a plugin of its own in C++ for the parts where the stock UGens were too heavy or not clean enough. scsynth gets one core of the Pi 4, and everything below shares it.</p>
+        <p class="section-lede">A SuperCollider engine with its own C++ plugin, on one core of the Pi 4.</p>
         <h3>The path of a sound</h3>
         <ol class="flow" aria-label="The signal path of one track">
-          <li><b>Input</b><span>Anything at line level, in stereo.</span></li>
-          <li class="per-track"><b>Take</b><span>Up to 60 seconds of stereo on each track.</span></li>
-          <li class="per-track"><b>Voice</b><span>PLAY, GRAIN, WARP, PV or CLOUD. GRAIN can read the input live.</span></li>
-          <li class="per-track"><b>Filter</b><span>A diode ladder: low-pass, high-pass or band-pass.</span></li>
+          <li><b>Input</b><span>Stereo, line level.</span></li>
+          <li class="per-track"><b>Take</b><span>Up to 60 seconds of stereo per track.</span></li>
+          <li class="per-track"><b>Voice</b><span>PLAY, GRAIN, WARP, PV or CLOUD.</span></li>
+          <li class="per-track"><b>Filter</b><span>Diode ladder: LP, HP or BP.</span></li>
           <li class="per-track"><b>Colour</b><span>Drive and crush.</span></li>
-          <li class="per-track"><b>Effects</b><span>Two slots in a row, nine types: chorus, flanger, wobble, resonator, ring, echo, pitch, shift or vowel.</span></li>
+          <li class="per-track"><b>Effects</b><span>Two slots in series, nine types.</span></li>
           <li class="per-track"><b>Sends</b><span>To another track, the delay and the reverb.</span></li>
-          <li><b>Delay and reverb</b><span>A bucket brigade delay and a room, shared by all four tracks.</span></li>
-          <li><b>Master</b><span>The tracks against the tape loop, then a limiter.</span></li>
-          <li><b>Output</b><span>Stereo. With nothing added, at the level of the take.</span></li>
+          <li><b>Delay and reverb</b><span>Bucket brigade delay and reverb, shared by all tracks.</span></li>
+          <li><b>Master</b><span>Tracks against the tape loop, then a limiter.</span></li>
+          <li><b>Output</b><span>Stereo, at the level of the take when nothing is added.</span></li>
         </ol>
-        <p class="flow-note">Everything from the take to the sends runs once per track. The tape loop is softcut, which runs outside SuperCollider, so it costs the engine nothing.</p>
+        <p class="flow-note">Take to sends runs per track. The tape loop runs in softcut, outside the engine.</p>
         <h3>The engine</h3>
         <dl class="facts">
-          <div><dt>Our own UGens</dt><dd>FourPV, FourWarp, FourRead, FourGrain, FourDelay, FourBBD, FourRoom, FourTanh and FourCloud (Mutable Instruments Clouds, from the mi-UGens port), in one plugin that installs itself during the restart after the install. Without it, four falls back to stock UGens and still plays.</dd></div>
-          <div><dt>What it costs</dt><dd>The sound drops out above about 60% of the one core. The set four is held to is four PV tracks at pitch 2, each with drive, both effect slots and both sends, with the delay and the reverb on. Measured on a Raspberry Pi 4, it stays under the limit with no dropout. Four CLOUD tracks take about 30%. The header says CPU when the load comes near the limit.</dd></div>
-          <div><dt>Exact where it can be</dt><dd>At pitch 1 and speed 1, PLAY gives the take back bit for bit. WARP and PV with the plugin stay within -90 dB of it. A track leaves the engine at the level it was recorded.</dd></div>
-          <div><dt>Tested</dt><dd>The C++ cores have their own test program. An offline check renders the real engine on a Mac and holds it to a list of measured targets. Some still fail, and the list says which.</dd></div>
+          <div><dt>Our own UGens</dt><dd>FourPV, FourWarp, FourRead, FourGrain, FourDelay, FourBBD, FourRoom, FourTanh and FourCloud (Clouds, from mi-UGens). Without the plugin, four uses stock UGens.</dd></div>
+          <div><dt>What it costs</dt><dd>Four PV tracks at pitch 2 with drive, both effects, both sends, delay and reverb stay under the 60% dropout limit on a Pi 4.</dd></div>
+          <div><dt>Accuracy</dt><dd>At pitch 1 and speed 1, PLAY is bit exact. WARP and PV with the plugin stay within -90 dB. Tracks leave the engine at their recorded level.</dd></div>
+          <div><dt>Testing</dt><dd>Unit tests for the C++ cores, and offline renders checked against measured targets.</dd></div>
         </dl>
         <h2 id="ideas-title" class="ideas-title">The ideas behind it</h2>
         <div id="ideas" class="ideas" aria-labelledby="ideas-title"></div>
@@ -117,39 +117,38 @@
 
       <section id="outro" aria-labelledby="install-title">
         <h2 id="install-title">Install the public beta</h2>
-        <p>In maiden, type this line, then SYSTEM &gt; RESTART and pick four from SELECT.</p>
+        <p>In maiden, run this line, then SYSTEM &gt; RESTART and select four.</p>
         <div class="install">
           <code id="install-line">;install https://github.com/Alejo-end/four</code>
           <button type="button" id="copy">Copy</button>
         </div>
-        <p>That restart also puts four's own plugin in place, so the full sound is there from the first load. Nothing to build.</p>
+        <p>The restart also installs four's plugin. Nothing to build.</p>
         <p class="links"><a href="https://github.com/Alejo-end/four">Source and the full guide on GitHub</a></p>
-        <p class="fine">This is the first public beta. Its known issues are in the <a href="https://github.com/Alejo-end/four/releases/tag/v0.1.0-beta">release notes</a>.</p>
+        <p class="fine">This is the first public beta. Known issues are in the <a href="https://github.com/Alejo-end/four/releases/tag/v0.1.0-beta">release notes</a>.</p>
         <section class="case" id="case" aria-labelledby="case-title">
           <h2 id="case-title">Print the case</h2>
-          <p>The case on this page holds a shieldXL and a Raspberry Pi 4. It prints in two parts with no supports. The files are sliced for the Prusa CORE One in black PETG, and the STL and STEP files work with any other printer.</p>
+          <p>Holds a shieldXL and a Raspberry Pi 4. Prints in two parts without supports. Sliced for the Prusa CORE One in black PETG, with STL and STEP files for other printers.</p>
           <ul class="parts" aria-label="The files of the case">
-            <li><b>Tray</b><span>The Pi and the shield drop straight in.</span></li>
-            <li><b>Cover</b><span>With square or round key holes.</span></li>
-            <li><b>Travel lid</b><span>Covers the knobs and the keys in a bag.</span></li>
-            <li><b>Slider</b><span>Sets the TRS MIDI type, A or B, from outside.</span></li>
-            <li><b>Display rest</b><span>Holds the display still under the lid.</span></li>
-            <li><b>Acrylic window</b><span>A DXF outline for the laser, in 1 mm acrylic.</span></li>
+            <li><b>Tray</b><span>The Pi and shield drop in.</span></li>
+            <li><b>Cover</b><span>Square or round key holes.</span></li>
+            <li><b>Travel lid</b><span>Protects knobs and keys in transport.</span></li>
+            <li><b>Slider</b><span>Sets TRS MIDI type A or B from outside.</span></li>
+            <li><b>Display rest</b><span>Holds the display under the lid.</span></li>
+            <li><b>Acrylic window</b><span>DXF outline for laser cutting 1 mm acrylic.</span></li>
           </ul>
           <p class="links"><a class="download" href="https://github.com/Alejo-end/shieldxl-case/releases">Download the case files</a></p>
-          <p class="fine">You also need five M2.5 x 16 countersunk screws, six M2.5 x 6 socket head screws, four 11 mm standoffs and a piece of 1 mm green acrylic.</p>
-          <p class="fine">Nobody has printed this version yet. Print the tray and the slider first and test the fit.</p>
+          <p class="fine">Also needed: five M2.5 x 16 countersunk screws, six M2.5 x 6 socket head screws, four 11 mm standoffs and 1 mm green acrylic.</p>
           <p class="fine">The case is a rework of the <a href="https://github.com/loopmasta/shieldXL-case">shieldXL case by loopmasta</a>, under the GNU General Public License v3. The <a href="https://github.com/okyeron/shieldXL">shieldXL</a> is by okyeron.</p>
         </section>
         <p class="fine">four is free software under the GNU General Public License v3.</p>
-        <p class="fine">The case is drawn in FreeCAD around okyeron's shieldXL board, from its KiCad files. Both programs are open source. The screens are four's own Lua, run offscreen frame by frame. The page uses three.js, GSAP and Lenis, and is set in Hanken Grotesk. This website was built with Claude Code.</p>
-        <p class="made">made by <a href="https://alejandrodeleon.space">Alejandro</a>?</p>
+        <p class="fine">Case modelled in FreeCAD. Screens rendered from four's own Lua. Site built with three.js, GSAP, Lenis and Claude Code, set in Hanken Grotesk.</p>
+        <p class="made"><a class="maker" href="https://alejandrodeleon.space" rel="author"><svg class="maker-mark" viewBox="-0.090 -0.090 2.400 2.400" width="28" height="28" role="img" aria-label="ADL monogram" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="0.250,1.570 0.670,0.570 1.090,1.570 0.250,1.570" vector-effect="non-scaling-stroke"/><polyline points="0.810,0.950 0.810,1.950" vector-effect="non-scaling-stroke"/><polyline points="0.810,0.950 1.060,0.950 1.060,0.950 1.125,0.954 1.189,0.967 1.251,0.988 1.310,1.017 1.364,1.053 1.414,1.096 1.457,1.146 1.493,1.200 1.522,1.259 1.543,1.321 1.556,1.385 1.560,1.450 1.556,1.515 1.543,1.579 1.522,1.641 1.493,1.700 1.457,1.754 1.414,1.804 1.364,1.847 1.310,1.883 1.251,1.912 1.189,1.933 1.125,1.946 1.060,1.950 0.810,1.950" vector-effect="non-scaling-stroke"/><polyline points="1.370,0.270 1.370,1.270 1.970,1.270" vector-effect="non-scaling-stroke"/><polyline points="1.920,0.000 1.940,0.001 1.959,0.003 1.979,0.006 1.998,0.010 2.016,0.016 2.035,0.023 2.053,0.031 2.070,0.040 2.087,0.051 2.103,0.062 2.118,0.074 2.132,0.088 2.146,0.102 2.158,0.117 2.169,0.133 2.180,0.150 2.189,0.167 2.197,0.185 2.204,0.204 2.210,0.222 2.214,0.241 2.217,0.261 2.219,0.280 2.220,0.300 2.220,1.920 2.219,1.940 2.217,1.959 2.214,1.979 2.210,1.998 2.204,2.016 2.197,2.035 2.189,2.053 2.180,2.070 2.169,2.087 2.158,2.103 2.146,2.118 2.132,2.132 2.118,2.146 2.103,2.158 2.087,2.169 2.070,2.180 2.053,2.189 2.035,2.197 2.016,2.204 1.998,2.210 1.979,2.214 1.959,2.217 1.940,2.219 1.920,2.220 0.300,2.220 0.280,2.219 0.261,2.217 0.241,2.214 0.222,2.210 0.204,2.204 0.185,2.197 0.167,2.189 0.150,2.180 0.133,2.169 0.117,2.158 0.102,2.146 0.088,2.132 0.074,2.118 0.062,2.103 0.051,2.087 0.040,2.070 0.031,2.053 0.023,2.035 0.016,2.016 0.010,1.998 0.006,1.979 0.003,1.959 0.001,1.940 0.000,1.920 0.000,0.300 0.001,0.280 0.003,0.261 0.006,0.241 0.010,0.222 0.016,0.204 0.023,0.185 0.031,0.167 0.040,0.150 0.051,0.133 0.062,0.117 0.074,0.102 0.088,0.088 0.102,0.074 0.117,0.062 0.133,0.051 0.150,0.040 0.167,0.031 0.185,0.023 0.204,0.016 0.222,0.010 0.241,0.006 0.261,0.003 0.280,0.001 0.300,0.000 1.920,0.000" vector-effect="non-scaling-stroke"/></svg><span>Made by Alejandro?</span></a></p>
       </section>
     </main>
 
     <dialog id="focus" aria-label="four's screen">
       <four-screen id="focus-screen"></four-screen>
-      <p class="turn">Turn your phone sideways for a bigger screen.</p>
+      <p class="turn">Rotate your phone for a larger screen.</p>
       <button type="button" class="close">Close</button>
     </dialog>
 

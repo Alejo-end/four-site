@@ -38,7 +38,7 @@ for (const p of PAGES) {
     <p class="does">${p.does}</p>
     <div class="footer" role="list" aria-label="Keys and encoders on ${p.name}">${keys}</div>
     ${p.shift ? `<p class="shift">${p.shift}</p>` : ""}
-    <p class="picture">${p.picture}</p>`;
+    ${p.picture ? `<p class="picture">${p.picture}</p>` : ""}`;
   pagesEl.appendChild(a);
 }
 // the machines: each one shows its own screen while it is in view
