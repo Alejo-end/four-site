@@ -101,31 +101,10 @@
             <dl>
               <div><dt>K1 + E1</dt><dd>Selects the track. While K1 is held, E3 sets its level and E2 its pan.</dd></div>
               <div><dt>K1 + K2</dt><dd>Stops everything. Press again to resume.</dd></div>
-              <div><dt>K1 + K3</dt><dd>Tap for DRY: all processing bypassed. Tap again to restore. Hold to clear the page.</dd></div>
-              <div><dt>K1, twice</dt><dd>Arms a motion pass from any page except TRACKS. The pass starts at the first knob move.</dd></div>
-              <div><dt>The header</dt><dd>Shows which tracks sound and what is active, such as TAPE, SEQ, MOD or CPU near the load limit.</dd></div>
-            </dl>
-          </section>
-          <section class="moves" aria-labelledby="clock-title">
-            <h2 id="clock-title">The clock</h2>
-            <dl>
-              <div><dt>Tempo</dt><dd>Set on SCENE with K1 + E2. four can also follow MIDI clock.</dd></div>
-              <div><dt>A take on the clock</dt><dd>With take on clock set in PARAMS, recording starts and stops on the beat or bar, and loops follow tempo changes.</dd></div>
-              <div><dt>Also on the clock</dt><dd>Sequencer, synced delay, beat repeat, motion, live grains and scene chains.</dd></div>
-            </dl>
-          </section>
-          <section class="moves" aria-labelledby="midi-title">
-            <h2 id="midi-title">With MIDI</h2>
-            <dl>
-              <div><dt>Every parameter</dt><dd>Maps to MIDI in PARAMS, including mutes and key actions such as INF or WASH.</dd></div>
-              <div><dt>Eight faders</dt><dd>Set track levels, delay, reverb, crossfade and output, with pickup. Set the channel and first CC in PARAMS.</dd></div>
-              <div><dt>Program Change</dt><dd>Programs 0 to 7 recall the eight scenes when program change is on in PARAMS.</dd></div>
-            </dl>
-          </section>
-          <section class="moves" aria-labelledby="visuals-title">
-            <h2 id="visuals-title">On a computer</h2>
-            <dl>
-              <div><dt>Visuals</dt><dd>A browser page connects to four over Wi-Fi and plays a live news stream as VHS tape that reacts to the sound, with a palette per scene.</dd></div>
+              <div><dt>K1 + K3</dt><dd>Tap for DRY: all processing bypassed. Hold to clear the page.</dd></div>
+              <div><dt>K1, twice</dt><dd>Arms a motion pass. It starts at the first knob move.</dd></div>
+              <div><dt>Tempo</dt><dd>Set on SCENE with K1 + E2. four also follows MIDI clock.</dd></div>
+              <div><dt>MIDI</dt><dd>Every parameter maps to MIDI in PARAMS. Program Change recalls the eight scenes.</dd></div>
             </dl>
           </section>
           <section class="machines" aria-labelledby="machines-title">
@@ -141,7 +120,7 @@
 
       <section id="inside" aria-labelledby="inside-title">
         <h2 id="inside-title">Inside four</h2>
-        <p class="section-lede">A SuperCollider engine with its own C++ plugin, on one core of the Pi 4.</p>
+        <p class="section-lede">A SuperCollider engine with its own C++ plugin.</p>
         <h3>The path of a sound</h3>
         <ol class="flow" aria-label="The signal path of one track">
           <li><b>Input</b><span>Stereo, line level.</span></li>
@@ -156,15 +135,7 @@
           <li><b>Output</b><span>Stereo, at the level of the take when nothing is added.</span></li>
         </ol>
         <p class="flow-note">Take to sends runs per track. The tape loop runs in softcut, outside the engine.</p>
-        <h3>The engine</h3>
-        <dl class="facts">
-          <div><dt>Our own UGens</dt><dd>FourPV, FourWarp, FourRead, FourGrain, FourDelay, FourBBD, FourRoom, FourTanh and FourCloud (Clouds, from mi-UGens). Without the plugin, four uses stock UGens.</dd></div>
-          <div><dt>What it costs</dt><dd>Four PV tracks at pitch 2 with drive, both effects, both sends, delay and reverb stay under the 60% dropout limit on a Pi 4.</dd></div>
-          <div><dt>Accuracy</dt><dd>At pitch 1 and speed 1, PLAY is bit exact. WARP and PV with the plugin stay within -90 dB. Tracks leave the engine at their recorded level.</dd></div>
-          <div><dt>Testing</dt><dd>Unit tests for the C++ cores, and offline renders checked against measured targets.</dd></div>
-        </dl>
-        <h2 id="ideas-title" class="ideas-title">The ideas behind it</h2>
-        <div id="ideas" class="ideas" aria-labelledby="ideas-title"></div>
+        <p class="flow-note">How the voices and effects are built, and what they cost, is in the <a href="https://github.com/Alejo-end/four/blob/main/ugen/README.md">plugin notes</a> in the four repository.</p>
       </section>
 
       <section id="outro" aria-label="The case, links and credits">

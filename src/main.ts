@@ -6,8 +6,7 @@ import Lenis from "lenis";
 import "./four-screen";
 import { FourScreen } from "./four-screen";
 import type { FourDevice } from "./four-device";
-import { PAGES, VOICES, AUTOMATA, IDEAS } from "./pages";
-import { startSketches } from "./sketches";
+import { PAGES, VOICES, AUTOMATA } from "./pages";
 import { pixelize } from "./pixelfont";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -33,12 +32,16 @@ for (const p of PAGES) {
       (k) => `<div class="k" role="listitem"><span class="key">${k.key}</span><span class="word" data-px>${k.word}</span><span class="says">${k.says}</span></div>`,
     )
     .join("");
+  // the key by key detail opens on demand, so the guide reads as names and screens
   a.innerHTML = `
     <h2><span data-px>${p.name}</span></h2>
     <p class="does">${p.does}</p>
-    <div class="footer" role="list" aria-label="Keys and encoders on ${p.name}">${keys}</div>
-    ${p.shift ? `<p class="shift">${p.shift}</p>` : ""}
-    ${p.picture ? `<p class="picture">${p.picture}</p>` : ""}`;
+    <details class="keys">
+      <summary>Keys</summary>
+      <div class="footer" role="list" aria-label="Keys and encoders on ${p.name}">${keys}</div>
+      ${p.shift ? `<p class="shift">${p.shift}</p>` : ""}
+      ${p.picture ? `<p class="picture">${p.picture}</p>` : ""}
+    </details>`;
   pagesEl.appendChild(a);
 }
 // the machines: each one shows its own screen while it is in view
@@ -53,16 +56,6 @@ for (const [list, host] of [[VOICES, "#voices"], [AUTOMATA, "#automata"]] as con
     el.appendChild(a);
   }
 }
-// the ideas, each with a small sketch drawn like four's screen
-const ideasEl = document.querySelector("#ideas")!;
-for (const idea of IDEAS) {
-  const a = document.createElement("article");
-  a.className = "idea";
-  a.id = idea.id;
-  a.innerHTML = `<canvas data-sketch="${idea.sketch}" aria-hidden="true"></canvas><h3>${idea.title}</h3><p>${idea.text}</p>`;
-  ideasEl.appendChild(a);
-}
-startSketches();
 
 // a focus button for the desktop layout, where the 2D screen is hidden
 const intro = document.querySelector(".guide-intro")!;
@@ -261,3 +254,5 @@ const nearGuide = new IntersectionObserver(
 );
 nearGuide.observe(document.querySelector("#guide")!);
 desktop.addEventListener("change", () => ScrollTrigger.refresh());
+// an open or closed key list changes the height of the guide
+pagesEl.addEventListener("toggle", () => ScrollTrigger.refresh(), true);
