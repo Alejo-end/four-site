@@ -63,7 +63,13 @@ main { position: relative; z-index: 1; }
 .wordmark { margin: 0 0 var(--s3); height: 56px; }
 .wordmark [data-px] { height: 100%; filter: drop-shadow(0 0 18px rgb(246 236 214 / 0.35)); }
 .lede { margin: 0; font-size: 1.1rem; line-height: 1.5; color: var(--ink); text-wrap: pretty; }
-.cue { margin: var(--s3) 0 0; font-size: var(--t-small); letter-spacing: 0.01em; color: var(--mute); }
+.hero-links { display: flex; align-items: center; gap: var(--s3); margin: var(--s3) 0 0; }
+.hero-install {
+  pointer-events: auto; padding: 10px 22px; border-radius: 999px; background: var(--lit); color: #121214;
+  font-size: 0.9375rem; font-weight: 600; text-decoration: none; transition: background-color 0.2s var(--ease);
+}
+.hero-install:hover { background: #fffaf0; }
+.cue { margin: 0; font-size: var(--t-small); letter-spacing: 0.01em; color: var(--mute); }
 .cue::after {
   content: ""; display: inline-block; width: 1px; height: 26px; margin-left: 12px; vertical-align: middle;
   background: linear-gradient(var(--lit), transparent); animation: cue 2.4s ease-in-out infinite;
@@ -103,7 +109,7 @@ main { position: relative; z-index: 1; }
 .guide-text { padding: var(--s1) var(--gutter) 0; }
 .guide-intro { max-width: var(--measure); margin: var(--s3) 0 var(--s8); }
 /* one heading style for every section */
-.guide-intro h2, .moves h2, #outro h2, .machines h2, #inside h2 {
+.guide-intro h2, .moves h2, #outro h2, .machines h2, #inside h2, #start h2 {
   font-size: var(--t-h2); line-height: 1.15; font-weight: 500; letter-spacing: -0.022em; color: var(--lit); margin: 0 0 var(--s2); text-wrap: balance;
 }
 .guide-intro p { margin: 0; color: var(--ink); }
@@ -133,8 +139,8 @@ main { position: relative; z-index: 1; }
 #outro p { margin: 0 0 var(--s2); }
 .install { display: flex; flex-wrap: wrap; gap: var(--s1); align-items: stretch; margin: var(--s3) 0 var(--s3); }
 .install code {
-  flex: 1 1 auto; min-width: 0; padding: 12px var(--s2); border-radius: 8px; background: rgb(0 0 0 / 0.45); box-shadow: inset 0 0 0 1px var(--rule);
-  color: var(--lit); font: 500 0.92rem/1.3 ui-monospace, "SF Mono", Menlo, monospace; overflow-x: auto; white-space: nowrap;
+  flex: 1 1 18rem; min-width: 0; padding: 12px var(--s2); border-radius: 8px; background: rgb(0 0 0 / 0.45); box-shadow: inset 0 0 0 1px var(--rule);
+  color: var(--lit); font: 500 0.875rem/1.3 ui-monospace, "SF Mono", Menlo, monospace; overflow-x: auto; white-space: nowrap;
 }
 .install button, .download {
   padding: 12px var(--s3); border-radius: 8px; border: 0; background: var(--lit); color: #121214; font: inherit; font-size: 0.9375rem; font-weight: 600; cursor: pointer;
@@ -142,10 +148,10 @@ main { position: relative; z-index: 1; }
 }
 .install button:hover, .download:hover { background: #fffaf0; }
 .fine { color: var(--mute); font-size: var(--t-small); line-height: 1.55; }
-.links { margin-top: var(--s3) !important; }
+.links { margin-top: var(--s3) !important; display: flex; flex-wrap: wrap; gap: var(--s1) var(--s3); }
 
 /* the case files: a parts list like the key legend, and one link */
-.case { margin: var(--s12) 0 var(--s8); }
+.case { margin: 0 0 var(--s8); }
 .parts { list-style: none; margin: var(--s3) 0 var(--s4); padding: 0; border-bottom: 1px solid var(--rule); }
 .parts li { display: grid; grid-template-columns: 8.5rem 1fr; gap: var(--s2); padding: 12px 0; align-items: baseline; border-top: 1px solid var(--rule); }
 .parts b { font-weight: 500; color: var(--cap); }
@@ -197,7 +203,7 @@ dialog#focus .close {
 
 /* the machines, inside the guide */
 .machines { max-width: var(--measure); padding: var(--s6) 0 var(--s6); border-top: 1px solid var(--rule); }
-.machines h3, #inside h3 { font-size: 0.9375rem; font-weight: 500; letter-spacing: 0.01em; color: var(--mute); margin: var(--s6) 0 var(--s2); }
+.machines h3, #inside h3, #start h3 { font-size: 0.9375rem; font-weight: 500; letter-spacing: 0.01em; color: var(--mute); margin: var(--s6) 0 var(--s2); }
 .section-lede { margin: 0; color: var(--ink); text-wrap: pretty; }
 .machine { min-height: 46svh; padding: var(--s3) 0 var(--s4); }
 .machine h4 { height: 20px; margin: 0 0 var(--s2); }
@@ -243,3 +249,31 @@ dialog#focus .close {
 .maker { display: inline-flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; }
 .maker-mark { flex: none; width: 28px; height: 28px; color: var(--lit); }
 .maker:hover span { color: var(--cap); text-decoration: underline; }
+
+/* what four is for, and the install: right after the stage, beside the case */
+#start { position: relative; z-index: 2; padding: var(--s12) var(--gutter) var(--s4); }
+#start > * { max-width: var(--measure); }
+#start p { margin: 0 0 var(--s2); text-wrap: pretty; }
+#install { padding-top: var(--s8); }
+#install h3 { margin-top: var(--s6); }
+#install code:not(#install-line) { font: 500 0.85em ui-monospace, "SF Mono", Menlo, monospace; color: var(--cap); }
+.points { margin: var(--s3) 0 0; display: grid; gap: 0; }
+.points > div { padding: var(--s2) 0; border-top: 1px solid var(--rule); }
+.points > div:last-child { border-bottom: 1px solid var(--rule); }
+.points dt { font-weight: 500; color: var(--lit); }
+.points dd { margin: 4px 0 0; color: var(--ink); text-wrap: pretty; }
+.list { margin: 0 0 var(--s2); padding: 0; list-style: none; display: grid; gap: var(--s1); }
+.list li { position: relative; padding-left: var(--s3); text-wrap: pretty; }
+.list li::before { content: ""; position: absolute; left: 3px; top: 0.66em; width: 4px; height: 4px; border-radius: 50%; background: var(--mute); }
+/* the demo video, when there is one (index.html): 16:9, framed like the screen */
+.demo { margin: 0 0 var(--s12); }
+.demo iframe, .demo video {
+  display: block; width: 100%; aspect-ratio: 16 / 9; height: auto; border: 0; border-radius: 12px; background: #050506;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06), 0 24px 40px -24px #000;
+}
+@media (min-width: 960px) {
+  #start { margin-left: auto; margin-right: var(--gutter); max-width: 520px; padding-right: 0; }
+  #start > * { max-width: none; }
+}
+/* a phone: the whole install line fits on one row */
+@media (max-width: 420px) { .install code { padding: 12px 14px; font-size: 0.75rem; } }

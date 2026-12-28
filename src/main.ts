@@ -155,9 +155,9 @@ if (reduce) {
     .set({}, {}, 1);
 }
 
-// ---- the guide: the case moves aside (desktop) or gives way (phone) ------
+// ---- after the stage: the case moves aside (desktop) or gives way (phone) ----
 ScrollTrigger.create({
-  trigger: "#guide",
+  trigger: "#start",
   start: "top bottom",
   end: "top 20%",
   onUpdate: (st) => {

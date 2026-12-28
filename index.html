@@ -24,11 +24,63 @@
           <div class="hero-copy">
             <h1 class="wordmark"><span data-px>four</span></h1>
             <p class="lede">A live sampler for norns. Record a synth or drum machine onto four stereo tracks, then loop, stretch, granulate and filter the takes.</p>
-            <p class="cue" aria-hidden="true">Scroll to assemble</p>
+            <p class="hero-links">
+              <a class="hero-install" href="#install">Install</a>
+              <span class="cue" aria-hidden="true">Scroll to assemble</span>
+            </p>
           </div>
-          <p class="note note-device">four runs on a shieldXL norns shield with a Raspberry Pi 4. The two-part printed case is free to download.</p>
+          <p class="note note-device">Runs on norns. Built and measured on a norns shield with a Raspberry Pi 4.</p>
           <p class="note note-on">Switch it on.</p>
         </div>
+      </section>
+
+      <section id="start" aria-label="What four is for, and how to install it">
+        <!-- Demo video. To show it, uncomment ONE of the two figures below and rebuild.
+             YouTube: replace VIDEO_ID with the video's ID.
+             A file: put demo.mp4 and a still, demo.jpg, in public/.
+             The styles are ready in src/style.css (.demo).
+        <figure class="demo">
+          <iframe src="https://www.youtube-nocookie.com/embed/VIDEO_ID?rel=0" title="four, a demo" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+        </figure>
+        <figure class="demo">
+          <video src="demo.mp4" poster="demo.jpg" controls playsinline preload="none" aria-label="four, a demo"></video>
+        </figure>
+        -->
+        <section id="about" aria-labelledby="about-title">
+          <h2 id="about-title">What four is for</h2>
+          <dl class="points">
+            <div><dt>Record what you play</dt><dd>Plug a synth or a drum machine into the norns input. On TAKE, press K2 to record and K2 again to stop. The take loops.</dd></div>
+            <div><dt>Change time and pitch apart</dt><dd>WARP and PV stretch a take without changing its pitch. PV can also hold one moment as a drone. GRAIN and CLOUD turn a take into texture.</dd></div>
+            <div><dt>Play four layers at once</dt><dd>Four stereo tracks of up to 60 seconds, each with its own filter and two effects, over a tape loop.</dd></div>
+            <div><dt>Free, on your norns</dt><dd>One line in maiden installs it. A grid and MIDI are optional.</dd></div>
+          </dl>
+        </section>
+
+        <section id="install" aria-labelledby="install-title">
+          <h2 id="install-title">Install</h2>
+          <p>In maiden, run this line. Then do SYSTEM &gt; RESTART and select four.</p>
+          <div class="install">
+            <code id="install-line">;install https://github.com/Alejo-end/four</code>
+            <button type="button" id="copy">Copy</button>
+          </div>
+          <p>The restart also installs four's plugin. There is nothing to build. If the screen then says PLUGIN INSTALLED, restart once more.</p>
+          <p class="fine">This is v0.2.0-beta, the second public beta. See the <a href="https://github.com/Alejo-end/four/releases/tag/v0.2.0-beta">release notes</a>.</p>
+
+          <h3>Requirements</h3>
+          <ul class="list">
+            <li>A norns or a norns shield with current software, built on norns release 260102.</li>
+            <li>A line level sound at the norns input.</li>
+            <li>Optional: a monome grid or a Launchpad Mini MK3, a MIDI controller, a crow.</li>
+          </ul>
+
+          <h3>Known limits</h3>
+          <ul class="list">
+            <li>Runs on norns. Built and measured on a norns shield with a Raspberry Pi 4. A CM3+ norns has a slower processor: use fewer heavy tracks and set unused tracks to OFF.</li>
+            <li>The sound drops out above about 60% CPU load. Four CLOUD tracks use about 30% on a Pi 4. The header shows CPU near the limit.</li>
+            <li>If the plugin does not load, four plays stock versions of its voices and effects.</li>
+          </ul>
+          <p class="fine">Report problems as <a href="https://github.com/Alejo-end/four/issues">GitHub issues</a>, with the lines that start with <code>four:</code> from maiden's SuperCollider tab.</p>
+        </section>
       </section>
 
       <section id="guide" aria-labelledby="guide-title">
@@ -115,16 +167,7 @@
         <div id="ideas" class="ideas" aria-labelledby="ideas-title"></div>
       </section>
 
-      <section id="outro" aria-labelledby="install-title">
-        <h2 id="install-title">Install the public beta</h2>
-        <p>In maiden, run this line, then SYSTEM &gt; RESTART and select four.</p>
-        <div class="install">
-          <code id="install-line">;install https://github.com/Alejo-end/four</code>
-          <button type="button" id="copy">Copy</button>
-        </div>
-        <p>The restart also installs four's plugin. Nothing to build.</p>
-        <p class="links"><a href="https://github.com/Alejo-end/four">Source and the full guide on GitHub</a></p>
-        <p class="fine">This is the first public beta. Known issues are in the <a href="https://github.com/Alejo-end/four/releases/tag/v0.1.0-beta">release notes</a>.</p>
+      <section id="outro" aria-label="The case, links and credits">
         <section class="case" id="case" aria-labelledby="case-title">
           <h2 id="case-title">Print the case</h2>
           <p>Holds a shieldXL and a Raspberry Pi 4. Prints in two parts without supports. Sliced for the Prusa CORE One in black PETG, with STL and STEP files for other printers.</p>
@@ -140,6 +183,7 @@
           <p class="fine">Also needed: five M2.5 x 16 countersunk screws, six M2.5 x 6 socket head screws, four 11&nbsp;mm standoffs and 1&nbsp;mm green acrylic.</p>
           <p class="fine">The case is a rework of the <a href="https://github.com/loopmasta/shieldXL-case">shieldXL case by loopmasta</a>, under the GNU General Public License v3. The <a href="https://github.com/okyeron/shieldXL">shieldXL</a> is by okyeron.</p>
         </section>
+        <p class="links"><a href="https://github.com/Alejo-end/four/blob/main/doc/manual.md">The full guide</a><a href="https://github.com/Alejo-end/four">Source on GitHub</a><a href="https://github.com/Alejo-end/four/blob/main/CHANGELOG.md">Changelog</a></p>
         <p class="fine">four is free software under the GNU General Public License v3.</p>
         <p class="fine">Case modelled in FreeCAD. Screens rendered from four's own Lua. Site built with three.js, GSAP, Lenis and Claude Code, set in Hanken Grotesk.</p>
         <p class="made"><a class="maker" href="https://alejandrodeleon.space" rel="author"><svg class="maker-mark" viewBox="-0.090 -0.090 2.400 2.400" width="28" height="28" role="img" aria-label="ADL monogram" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="0.250,1.570 0.670,0.570 1.090,1.570 0.250,1.570" vector-effect="non-scaling-stroke"/><polyline points="0.810,0.950 0.810,1.950" vector-effect="non-scaling-stroke"/><polyline points="0.810,0.950 1.060,0.950 1.060,0.950 1.125,0.954 1.189,0.967 1.251,0.988 1.310,1.017 1.364,1.053 1.414,1.096 1.457,1.146 1.493,1.200 1.522,1.259 1.543,1.321 1.556,1.385 1.560,1.450 1.556,1.515 1.543,1.579 1.522,1.641 1.493,1.700 1.457,1.754 1.414,1.804 1.364,1.847 1.310,1.883 1.251,1.912 1.189,1.933 1.125,1.946 1.060,1.950 0.810,1.950" vector-effect="non-scaling-stroke"/><polyline points="1.370,0.270 1.370,1.270 1.970,1.270" vector-effect="non-scaling-stroke"/><polyline points="1.920,0.000 1.940,0.001 1.959,0.003 1.979,0.006 1.998,0.010 2.016,0.016 2.035,0.023 2.053,0.031 2.070,0.040 2.087,0.051 2.103,0.062 2.118,0.074 2.132,0.088 2.146,0.102 2.158,0.117 2.169,0.133 2.180,0.150 2.189,0.167 2.197,0.185 2.204,0.204 2.210,0.222 2.214,0.241 2.217,0.261 2.219,0.280 2.220,0.300 2.220,1.920 2.219,1.940 2.217,1.959 2.214,1.979 2.210,1.998 2.204,2.016 2.197,2.035 2.189,2.053 2.180,2.070 2.169,2.087 2.158,2.103 2.146,2.118 2.132,2.132 2.118,2.146 2.103,2.158 2.087,2.169 2.070,2.180 2.053,2.189 2.035,2.197 2.016,2.204 1.998,2.210 1.979,2.214 1.959,2.217 1.940,2.219 1.920,2.220 0.300,2.220 0.280,2.219 0.261,2.217 0.241,2.214 0.222,2.210 0.204,2.204 0.185,2.197 0.167,2.189 0.150,2.180 0.133,2.169 0.117,2.158 0.102,2.146 0.088,2.132 0.074,2.118 0.062,2.103 0.051,2.087 0.040,2.070 0.031,2.053 0.023,2.035 0.016,2.016 0.010,1.998 0.006,1.979 0.003,1.959 0.001,1.940 0.000,1.920 0.000,0.300 0.001,0.280 0.003,0.261 0.006,0.241 0.010,0.222 0.016,0.204 0.023,0.185 0.031,0.167 0.040,0.150 0.051,0.133 0.062,0.117 0.074,0.102 0.088,0.088 0.102,0.074 0.117,0.062 0.133,0.051 0.150,0.040 0.167,0.031 0.185,0.023 0.204,0.016 0.222,0.010 0.241,0.006 0.261,0.003 0.280,0.001 0.300,0.000 1.920,0.000" vector-effect="non-scaling-stroke"/></svg><span>Made by Alejandro?</span></a></p>
