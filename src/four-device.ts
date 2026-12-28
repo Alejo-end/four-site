@@ -531,14 +531,15 @@ export class FourDevice extends HTMLElement {
     const name = obj.name;
     // Prusament PETG black, printed at 0.10 mm: a satin cover and a slightly more matte
     // tray, so the split reads as a change of sheen. On black the form is all in the
-    // reflections, so the specular stays whole; the slider is orange, the caps light.
+    // reflections, so the specular stays whole. The slider takes the green of the acrylic
+    // window, the caps are light.
     const petg = (color: number, roughness: number, sheen = 0, specularIntensity = 0.6) =>
       new THREE.MeshPhysicalMaterial({ color, metalness: 0, roughness, specularIntensity, sheen, sheenRoughness: 0.5, sheenColor: 0xffffff });
     const steel = (color: number, roughness: number) => new THREE.MeshStandardMaterial({ color, metalness: 1, roughness });
     const pick = (): THREE.Material | null => {
       if (/^Shell/i.test(name)) return petg(0x1d1e20, 0.44, 0.18, 1);
       if (/^Bottom_plate/i.test(name)) return petg(0x1a1b1d, 0.6, 0.1, 1);
-      if (/^TRS_slider/i.test(name)) return petg(0xd9621a, 0.5);
+      if (/^TRS_slider/i.test(name)) return petg(0x1d7a48, 0.45, 0.1);
       // the acrylic window, clear with a green tint
       if (/^Screen_window/i.test(name))
         return new THREE.MeshPhysicalMaterial({ color: 0x1d7a48, metalness: 0, roughness: 0.03, transparent: true, opacity: 0.1, envMapIntensity: 1.4, depthWrite: false });
