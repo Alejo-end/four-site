@@ -171,8 +171,8 @@ export const PAGES: Page[] = [
     name: "SCENE",
     does: "Eight sound snapshots, a crossfader between two of them, and the tempo.",
     keys: [
-      { key: "K2", word: "RCL", says: "Recalls slot B. Hold to preview." },
-      { key: "K3", word: "CAP", says: "Stores the sound in slot B. Hold for the chain picker." },
+      { key: "K2", word: "RCL", says: "Recalls the selected slot. Hold to preview." },
+      { key: "K3", word: "CAP", says: "Stores the sound in the selected slot. Hold for the chain picker." },
       { key: "E2", word: "A", says: "Picks side A: LIVE or a stored slot." },
       { key: "E3", word: "B", says: "Picks side B." },
     ],
