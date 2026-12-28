@@ -20,14 +20,14 @@ export const PAGES: Page[] = [
     does: "Record up to a minute onto the track, then choose the part that loops.",
     keys: [
       { key: "K2", word: "REC", says: "Tap to record, tap again to stop. Or hold it and record just that long." },
-      { key: "K3", word: "SNAP", says: "Open the loop to the whole take, and back. Hold to undo the last change to the take. On an empty track K3 is LOAD: pick a file from the norns (not yet tried on the device)." },
+      { key: "K3", word: "SNAP", says: "Open the loop to the whole take, and back. Hold to undo the last change to the take. On an empty track K3 is LOAD: norns's file browser opens, and the file you pick becomes the take (not yet tried on the device)." },
       { key: "E2", word: "START", says: "Move the start of the loop." },
       { key: "E3", word: "END", says: "Move the end." },
     ],
     shift:
-      "Hold K1 and E2 slides the whole loop along the take. E3 picks the source of the next take: IN (the line input), another track, or MIX: everything the engine plays (the tracks, the delay and reverb returns, the dry input's share), after the engine's level and before the limiter. The tape is not in it.",
+      "Hold K1 and E2 slides the whole loop along the take. E3 picks the source of the next take: IN (the line input), another track, or MIX: everything the engine plays (the tracks, the delay and reverb returns, the dry input's share), after the engine's level and before the limiter. The tape is not in it. One step past MIX it reads FILE: let go of K1 and the file browser opens, and the file replaces the take. Hold K3 to get the old take back.",
     picture:
-      "The take's waveform, with the loop between its brackets. The box at the top left names the source. While you record, the flag writes the take, the seconds count at the top right and two thin lines at the bottom show your input level.",
+      "The take's waveform, with the loop between its brackets. The box at the top left names the source. While you record, the flag writes the take, the seconds count at the top right and two thin lines at the bottom show your input level. After an autosample the top row says where the take is: MEM ONLY while it is in the track's memory alone, DISK and the folder's name once its files are on the card.",
     clips: ["take"],
   },
   {
@@ -280,7 +280,7 @@ export const AUTOMATA: Machine[] = [
   {
     id: "m-autosample",
     name: "AUTOSAMPLE",
-    text: "Turns other gear into a multisample. four plays every note of a range out of a MIDI port, records what comes back on the input into one take, and cuts each note on its attack. A MIDI keyboard then plays the take, each key from the nearest sampled note. Not yet tried with gear.",
+    text: "Turns other gear into a multisample. four plays every note of a range out of a MIDI port, records what comes back on the input into one take, and cuts each note on its attack. A MIDI keyboard then plays the take, each key from the nearest sampled note. Start it in PARAMS and the pass shows on TAKE: the note that plays, and a line that grows to the end. Before the first note four listens to the input's own noise, so a quiet instrument still counts, and an input that is turned off stops the pass before it starts. Each pass then saves itself in a folder of its own under dust/audio/four: a file for each note, the whole take, and its notes and cuts, in 16 bit, 24 bit or 32 bit float. Load that take into a track later and the keyboard plays it as a multisample again. Not yet tried with gear.",
     clips: ["take", "pads"],
   },
 ];
