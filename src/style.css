@@ -1,50 +1,42 @@
-/* four: dark studio. The room is dark grey, and the screen's warm white is the
-   only light colour on the page. */
+/* four, on the design book (src/design). The page locks dark: the case is
+   shot on black, and the screen's lit pixels only read on a dark ground.
+   Every colour, size, corner and timing comes from tokens.css, except the two
+   local tokens below. */
 :root {
-  --sweep-in: #262931;   /* the studio sweep behind the case */
-  --sweep-out: #060708;
-  --lit: #f6ecd6;        /* the OLED's lit pixel */
-  --ink: #d3cdc1;        /* body text, warm like the key caps */
-  --mute: #948f85;
-  --cap: #e6e0d2;
-  --rule: rgb(246 236 214 / 0.09);
-  --s1: 8px; --s2: 16px; --s3: 24px; --s4: 32px; --s6: 48px; --s8: 64px; --s12: 96px;
-  --t-small: 0.875rem;
-  --t-h2: clamp(1.625rem, 1.2rem + 1.2vw, 2rem);
-  --ease: cubic-bezier(0.2, 0, 0, 1);
-  --gutter: 20px;
-  --measure: 34rem;
-  color-scheme: dark;
+  /* Local tokens, not in the book yet. */
+  --lit: #f6ecd6;   /* the OLED's lit pixel: four's own colour, used only in its pixel type */
+  --col: 520px;     /* the reading column beside the case on a wide screen */
+  --sweep: var(--raised); /* the light at the centre of the page's background */
+  /* pixel type heights: whole multiples of four's font, so every pixel stays square */
+  --px-hero: 56px;
+  --px-hero-wide: 78px;
+  --px-page: 32px;
+  --px-page-wide: 40px;
+  --px-machine: 20px;
+  --px-small: 10px;
+  /* label columns of the two lists in the right column */
+  --label-flow: 9.5rem;
+  --label-flow-wide: 11rem;
+  --label-part: 8.5rem;
+  --label-part-narrow: 6.6rem;
 }
 
-* { box-sizing: border-box; }
-html { background: var(--sweep-out); }
+html { background: var(--sunken); }
 body {
-  margin: 0;
   min-height: 100svh;
-  color: var(--ink);
-  background: radial-gradient(120% 80% at 50% 38%, var(--sweep-in), var(--sweep-out) 70%) fixed;
-  font: 400 17px/1.55 "Hanken Grotesk Variable", system-ui, sans-serif;
-  font-kerning: normal;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
+  background: radial-gradient(120% 80% at 50% 38%, var(--sweep), var(--sunken) 70%) fixed;
   overflow-x: hidden;
 }
-a { color: var(--lit); text-underline-offset: 0.24em; text-decoration-thickness: 1px; text-decoration-color: rgb(246 236 214 / 0.35); transition: text-decoration-color 0.2s var(--ease); }
-a:hover { text-decoration-color: currentColor; }
-::selection { background: rgb(246 236 214 / 0.85); color: #0a0a0b; }
-:focus-visible { outline: 1.5px solid var(--lit); outline-offset: 4px; border-radius: 4px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* pixel type: four's own font, one SVG unit per font pixel */
 [data-px] { display: inline-block; line-height: 0; color: var(--lit); }
 .px-svg { height: 100%; width: auto; display: block; }
 
-/* the case: one fixed canvas behind the page */
-/* the large viewport height: a phone's address bar coming and going must not
-   resize the canvas, or it would be cleared and flash mid-scroll */
-four-device { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; height: 100lvh; z-index: 0; display: block; transition: opacity 0.4s; }
-four-device canvas { width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 0.9s ease-out; }
+/* the case: one fixed canvas behind the page. The large viewport height, so a
+   phone's address bar coming and going never resizes (and clears) it */
+four-device { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; height: 100lvh; z-index: 0; display: block; transition: opacity var(--d-slow) var(--ease-out); }
+four-device canvas { width: 100%; height: 100%; display: block; opacity: 0; transition: opacity var(--d-reveal) var(--ease-out); }
 four-device.ready canvas { opacity: 1; }
 .poster { display: none; }
 .no-webgl .poster {
@@ -52,159 +44,202 @@ four-device.ready canvas { opacity: 1; }
   object-fit: contain; padding: 15svh var(--gutter) 30svh; z-index: 0;
 }
 main { position: relative; z-index: 1; }
+main .h2 { margin-bottom: var(--s2); }
+main .h3 { margin: var(--s6) 0 var(--s2); }
 
-/* the stage: tall, so scrolling it drives the assembly */
+/* ---- the stage: tall, so scrolling it drives the assembly --------------- */
 #stage { height: 560svh; }
 .stage-sticky { position: sticky; top: 0; height: 100svh; pointer-events: none; }
 .hero-copy {
-  position: absolute; left: var(--gutter); right: var(--gutter); bottom: max(28px, env(safe-area-inset-bottom));
+  position: absolute; left: var(--gutter); right: var(--gutter); bottom: max(var(--s4), env(safe-area-inset-bottom));
   max-width: var(--measure);
 }
-.wordmark { margin: 0 0 var(--s3); height: 56px; }
-.wordmark [data-px] { height: 100%; filter: drop-shadow(0 0 18px rgb(246 236 214 / 0.35)); }
-.lede { margin: 0; font-size: 1.1rem; line-height: 1.5; color: var(--ink); text-wrap: pretty; }
-.hero-links { display: flex; align-items: center; gap: var(--s3); margin: var(--s3) 0 0; }
-.hero-install {
-  pointer-events: auto; padding: 10px 22px; border-radius: 999px; background: var(--lit); color: #121214;
-  font-size: 0.9375rem; font-weight: 600; text-decoration: none; transition: background-color 0.2s var(--ease);
-}
-.hero-install:hover { background: #fffaf0; }
-.cue { margin: 0; font-size: var(--t-small); letter-spacing: 0.01em; color: var(--mute); }
+.wordmark { margin: 0 0 var(--s3); height: var(--px-hero); }
+.wordmark [data-px] { height: 100%; }
+.lede { color: var(--ink); }
+.hero-links { display: flex; align-items: center; gap: var(--s3); margin: var(--s4) 0 0; }
+.hero-install { pointer-events: auto; }
+/* the cue draws its line once, downwards, then rests */
+.cue { display: inline-flex; align-items: center; gap: var(--s15); font-size: var(--t-small); color: var(--mute); }
 .cue::after {
-  content: ""; display: inline-block; width: 1px; height: 26px; margin-left: 12px; vertical-align: middle;
-  background: linear-gradient(var(--lit), transparent); animation: cue 2.4s ease-in-out infinite;
+  content: ""; width: 1px; height: var(--s3); background: linear-gradient(var(--ink-2), transparent);
+  transform-origin: top; animation: cue var(--d-reveal) var(--ease-out) 900ms both;
 }
-@keyframes cue { 0%, 100% { transform: scaleY(0.3); transform-origin: top; opacity: 0.4; } 50% { transform: scaleY(1); opacity: 1; } }
+@keyframes cue { from { transform: scaleY(0); } to { transform: scaleY(1); } }
 .note {
-  position: absolute; left: var(--gutter); right: var(--gutter); bottom: 32px; margin: 0;
-  max-width: var(--measure); font-size: 1rem; color: var(--ink); opacity: 0; visibility: hidden; text-wrap: pretty;
+  position: absolute; left: var(--gutter); right: var(--gutter); bottom: var(--s4); margin: 0;
+  max-width: var(--measure); font-size: var(--t-lead); line-height: 1.45; color: var(--ink);
+  opacity: 0; visibility: hidden; text-wrap: pretty;
 }
-.note-on { font-size: 1.25rem; color: var(--lit); }
+.note-on { font-size: var(--t-h3); font-weight: var(--w-medium); letter-spacing: var(--tr-h3); }
 
-/* the guide */
+/* ---- what four is for, and the install ---------------------------------- */
+#start { position: relative; z-index: 2; padding: var(--s12) var(--gutter) var(--s4); }
+#start > * { max-width: var(--measure); }
+#start p { margin: 0 0 var(--s2); text-wrap: pretty; }
+.demo { margin: 0 0 var(--s12); }
+.demo .frame-media { background: var(--sunken); border-color: var(--rule-2); } /* site exception: the frame sits on the page black */
+.points { margin: var(--s3) 0 0; display: grid; }
+.points > div { padding: var(--s2) 0; border-top: var(--stroke-hairline) solid var(--rule); }
+.points > div:last-child { border-bottom: var(--stroke-hairline) solid var(--rule); }
+.points dt { font-weight: var(--w-medium); color: var(--ink); }
+.points dd { margin: var(--s05) 0 0; color: var(--ink-2); text-wrap: pretty; }
+#install { padding-top: var(--s8); }
+.install { max-width: none; margin: var(--s3) 0; } /* site exception: the install line fills the column; a book modifier would replace it */
+#install-line { color: var(--ink); }
+#install-line span { white-space: nowrap; }
+.list { margin: 0 0 var(--s2); padding: 0; list-style: none; display: grid; gap: var(--s1); }
+.list li { position: relative; padding-left: var(--s3); color: var(--ink-2); text-wrap: pretty; }
+.list li::before { content: ""; position: absolute; left: 3px; top: 0.66em; width: 4px; height: 4px; border-radius: 50%; background: var(--mute); } /* token-ok: a 4 px dot */
+.fine { color: var(--mute); font-size: var(--t-small); }
+.links { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s3); margin: var(--s3) 0 var(--s2); }
+
+/* ---- the guide ---------------------------------------------------------- */
 #guide { position: relative; }
 .guide-screen {
   position: sticky; top: 0; z-index: 2;
-  padding: max(var(--s2), env(safe-area-inset-top)) var(--gutter) var(--s2);
-  background: var(--sweep-out);
-  display: grid; justify-items: end;
+  padding: max(var(--s2), env(safe-area-inset-top)) var(--gutter) var(--s1);
+  background: var(--sunken);
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: var(--s2);
 }
-.guide-screen > .bezel { justify-self: stretch; }
+.guide-screen > .bezel { grid-column: 1 / -1; margin-bottom: var(--s1); }
+.guide-screen > .focus-btn { grid-column: 1 / -1; justify-self: end; }
 /* the text slides under the screen through a short fade */
 .guide-screen::after {
   content: ""; position: absolute; left: 0; right: 0; top: 100%; height: var(--s4);
-  background: linear-gradient(var(--sweep-out), transparent); pointer-events: none;
+  background: linear-gradient(var(--sunken), transparent); pointer-events: none;
 }
-.bezel {
-  padding: var(--s1); border-radius: 12px; background: #0b0c0e;
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06), 0 0 48px -16px rgb(246 236 214 / 0.18), 0 24px 40px -24px #000;
-}
-.bezel four-screen { border-radius: 2px; cursor: pointer; }
-.focus-btn {
-  margin-top: var(--s1); padding: var(--s1) var(--s2); border-radius: 8px; border: 1px solid rgb(246 236 214 / 0.16);
-  background: transparent; color: var(--ink); font: inherit; font-size: var(--t-small); font-weight: 500; cursor: pointer;
-  transition: border-color 0.2s var(--ease), color 0.2s var(--ease);
-}
-.focus-btn:hover { border-color: rgb(246 236 214 / 0.4); color: var(--lit); }
+.bezel { padding: var(--s1); border-radius: var(--r-3); background: var(--sunken); border: var(--stroke-hairline) solid var(--rule-2); }
+.bezel four-screen { border-radius: var(--r-1); cursor: pointer; }
 .guide-text { padding: var(--s1) var(--gutter) 0; }
 .guide-intro { max-width: var(--measure); margin: var(--s3) 0 var(--s8); }
-/* one heading style for every section */
-.guide-intro h2, .moves h2, #outro h2, .machines h2, #inside h2, #start h2 {
-  font-size: var(--t-h2); line-height: 1.15; font-weight: 500; letter-spacing: -0.022em; color: var(--lit); margin: 0 0 var(--s2); text-wrap: balance;
-}
-.guide-intro p { margin: 0; color: var(--ink); }
+.guide-intro p { margin: 0; color: var(--ink-2); }
+.focus-desk { display: none; }
+.dial { display: none; }
 
-.page { max-width: var(--measure); min-height: 56svh; padding: var(--s6) 0 var(--s8); border-top: 1px solid var(--rule); }
-.page h2 { height: 32px; margin: 0 0 var(--s3); }
-.page h2 [data-px] { height: 100%; }
-.page[aria-current="true"] h2 [data-px] { filter: drop-shadow(0 0 12px rgb(246 236 214 / 0.4)); }
-.does { margin: 0 0 var(--s3); font-size: 1.125rem; line-height: 1.45; letter-spacing: -0.005em; color: var(--cap); text-wrap: pretty; }
+.page:focus { outline: none; } /* focused only by the dial, which moves the reader there */
+.page { max-width: var(--measure); min-height: 56svh; padding: var(--s6) 0 var(--s8); border-top: var(--stroke-hairline) solid var(--rule); }
+.page h2 { height: var(--px-page); margin: 0 0 var(--s3); }
+.page h2 [data-px], .machine h4 [data-px] { height: 100%; color: var(--ink-2); transition: color var(--d-slow) var(--ease-out); }
+/* the page the screen shows lights up, like its pixels */
+.page[aria-current="true"] h2 [data-px], .machine[aria-current="true"] h4 [data-px] { color: var(--lit); }
+.does { margin: 0 0 var(--s3); font-size: var(--t-lead); line-height: 1.45; color: var(--ink); text-wrap: pretty; }
 
-/* the key list of a page, behind a small toggle */
-.keys > summary {
-  display: inline-flex; align-items: center; gap: 10px; padding: 6px 14px 6px 12px; border-radius: 999px;
-  border: 1px solid rgb(246 236 214 / 0.16); color: var(--ink); font-size: var(--t-small); font-weight: 500;
-  cursor: pointer; list-style: none; user-select: none; transition: border-color 0.2s var(--ease), color 0.2s var(--ease);
-}
-.keys > summary::-webkit-details-marker { display: none; }
-.keys > summary::before {
-  content: ""; width: 9px; height: 9px; flex: none;
-  background: linear-gradient(currentColor, currentColor) center / 9px 1.5px no-repeat, linear-gradient(currentColor, currentColor) center / 1.5px 9px no-repeat;
-  transition: transform 0.25s var(--ease);
-}
-.keys > summary:hover { border-color: rgb(246 236 214 / 0.4); color: var(--lit); }
-.keys[open] > summary { color: var(--lit); margin-bottom: var(--s3); }
-.keys[open] > summary::before { transform: rotate(45deg); }
 /* the key legend sits like four's own footer: K2 K3 on the left, E2 E3 on the right */
-.footer { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3) var(--s3); margin: 0 0 var(--s4); padding: 0; }
-.k { display: grid; grid-template-columns: auto 1fr; align-content: start; column-gap: var(--s1); row-gap: var(--s1); align-items: center; padding-top: var(--s2); border-top: 1px solid var(--rule); }
-.k .key { font-size: 0.75rem; font-weight: 500; color: var(--mute); font-variant-numeric: tabular-nums; }
-.k .word { height: 10px; align-self: center; }
-.k .says { grid-column: 1 / -1; font-size: 0.9375rem; line-height: 1.45; color: var(--ink); text-wrap: pretty; }
-.shift, .picture { margin: 0 0 var(--s2); color: var(--ink); text-wrap: pretty; }
-.shift { color: var(--ink); padding-left: var(--s2); border-left: 1px solid rgb(246 236 214 / 0.28); }
-.picture { color: var(--mute); font-size: 0.9375rem; }
+.footer { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3); margin: 0 0 var(--s4); padding: 0; }
+.k { display: grid; grid-template-columns: auto 1fr; align-content: start; gap: var(--s1); align-items: center; padding-top: var(--s2); border-top: var(--stroke-hairline) solid var(--rule); }
+.k .key { font: var(--w-medium) var(--t-micro) / 1 var(--font-mono); color: var(--mute); }
+.k .word { height: var(--px-small); align-self: center; }
+.k .says { grid-column: 1 / -1; font-size: var(--t-small); line-height: 1.5; color: var(--ink-2); text-wrap: pretty; }
+.shift, .picture { margin: 0 0 var(--s2); text-wrap: pretty; }
+.shift { color: var(--ink-2); padding-left: var(--s2); border-left: var(--stroke-hairline) solid var(--rule-control); }
+.picture { color: var(--mute); font-size: var(--t-small); }
 
-.moves { max-width: var(--measure); padding: var(--s6) 0 var(--s8); border-top: 1px solid var(--rule); }
+.moves { max-width: var(--measure); padding: var(--s6) 0 var(--s8); border-top: var(--stroke-hairline) solid var(--rule); }
 .moves dl { margin: 0; display: grid; gap: var(--s3); }
-.moves dt { font-weight: 500; color: var(--cap); }
-.moves dd { margin: 4px 0 0; text-wrap: pretty; }
+.moves dt { font: var(--w-medium) var(--t-small) / 1.4 var(--font-mono); color: var(--ink); }
+.moves dd { margin: var(--s05) 0 0; color: var(--ink-2); text-wrap: pretty; }
 
-#outro { position: relative; z-index: 2; padding: var(--s12) var(--gutter) max(var(--s8), env(safe-area-inset-bottom)); max-width: calc(var(--measure) + 2 * var(--gutter)); }
+.machines { max-width: var(--measure); padding: var(--s6) 0; border-top: var(--stroke-hairline) solid var(--rule); }
+.section-lede { margin: 0; color: var(--ink-2); text-wrap: pretty; }
+.machine { min-height: 40svh; padding: var(--s3) 0 var(--s4); }
+.machine h4 { height: var(--px-machine); margin: 0 0 var(--s2); }
+.machine p { margin: 0; color: var(--ink-2); text-wrap: pretty; }
+
+/* ---- inside four: the path of a sound ----------------------------------- */
+#inside { position: relative; z-index: 2; padding: var(--s12) var(--gutter) var(--s3); }
+#inside > * { max-width: var(--measure); }
+.flow { list-style: none; margin: var(--s1) 0 0; padding: 0; display: grid; }
+.flow li { position: relative; display: grid; grid-template-columns: var(--label-flow) 1fr; align-items: baseline; gap: var(--s2); padding: var(--s1) 0 var(--s1) var(--s3); }
+.flow li::before { content: ""; position: absolute; left: 4px; top: 0; bottom: 0; width: 1px; background: var(--rule-2); }
+.flow li::after {
+  content: ""; position: absolute; left: 1px; top: 15px; width: 7px; height: 7px; border-radius: 50%; /* token-ok: the dot on the line */
+  background: var(--sunken); box-shadow: inset 0 0 0 1px var(--mute);
+}
+/* filled dots: the stages each track runs on its own */
+.flow li.per-track::after { background: var(--ink); box-shadow: none; }
+.flow li:first-child::before { top: 15px; }
+.flow li:last-child::before { bottom: calc(100% - 20px); }
+.flow b { font-weight: var(--w-medium); color: var(--ink); }
+.flow span { color: var(--ink-2); font-size: var(--t-small); }
+.flow-note { color: var(--mute); font-size: var(--t-small); margin: var(--s2) 0 0; text-wrap: pretty; }
+@media (min-width: 560px) { .flow li { grid-template-columns: var(--label-flow-wide) 1fr; } }
+
+/* ---- the case files ----------------------------------------------------- */
+#outro { position: relative; z-index: 2; padding: var(--s12) var(--gutter) var(--s8); max-width: calc(var(--measure) + 2 * var(--gutter)); }
 #outro p { margin: 0 0 var(--s2); }
-.install { display: flex; flex-wrap: wrap; gap: var(--s1); align-items: stretch; margin: var(--s3) 0 var(--s3); }
-.install code {
-  flex: 1 1 18rem; min-width: 0; padding: 12px var(--s2); border-radius: 8px; background: rgb(0 0 0 / 0.45); box-shadow: inset 0 0 0 1px var(--rule);
-  color: var(--lit); font: 500 0.875rem/1.3 ui-monospace, "SF Mono", Menlo, monospace; overflow-x: auto; white-space: nowrap;
-}
-.install button, .download {
-  padding: 12px var(--s3); border-radius: 8px; border: 0; background: var(--lit); color: #121214; font: inherit; font-size: 0.9375rem; font-weight: 600; cursor: pointer;
-  text-decoration: none; transition: background-color 0.2s var(--ease);
-}
-.install button:hover, .download:hover { background: #fffaf0; }
-.fine { color: var(--mute); font-size: var(--t-small); line-height: 1.55; }
-.links { margin-top: var(--s3) !important; display: flex; flex-wrap: wrap; gap: var(--s1) var(--s3); }
-
-/* the case files: a parts list like the key legend, and one link */
 .case { margin: 0 0 var(--s8); }
-.parts { list-style: none; margin: var(--s3) 0 var(--s4); padding: 0; border-bottom: 1px solid var(--rule); }
-.parts li { display: grid; grid-template-columns: 8.5rem 1fr; gap: var(--s2); padding: 12px 0; align-items: baseline; border-top: 1px solid var(--rule); }
-.parts b { font-weight: 500; color: var(--cap); }
-.parts span { font-size: 0.95rem; text-wrap: pretty; }
-.download { display: inline-block; }
-@media (max-width: 420px) { .parts li { grid-template-columns: 6.6rem 1fr; } }
+.parts { list-style: none; margin: var(--s3) 0 var(--s4); padding: 0; border-bottom: var(--stroke-hairline) solid var(--rule); }
+.parts li { display: grid; grid-template-columns: var(--label-part) 1fr; gap: var(--s2); padding: var(--s15) 0; align-items: baseline; border-top: var(--stroke-hairline) solid var(--rule); }
+.parts b { font-weight: var(--w-medium); color: var(--ink); }
+.parts span { font-size: var(--t-small); color: var(--ink-2); text-wrap: pretty; }
+@media (max-width: 420px) { .parts li { grid-template-columns: var(--label-part-narrow) 1fr; } }
 
-/* focus mode: the screen alone */
+.foot { position: relative; z-index: 2; }
+.foot-text p + p { margin-top: var(--s1); }
+
+/* ---- focus mode: the screen alone --------------------------------------- */
 dialog#focus {
   width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: var(--gutter);
-  border: 0; background: #050506; color: var(--ink);
-  display: none; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+  border: 0; background: var(--sunken); color: var(--ink);
+  display: none; flex-direction: column; align-items: center; justify-content: center; gap: var(--s2);
 }
 dialog#focus[open] { display: flex; }
-dialog#focus::backdrop { background: #050506; }
-#focus-screen { width: min(100%, calc((100dvh - 120px) * 2)); box-shadow: 0 0 80px -10px rgb(246 236 214 / 0.25); }
-dialog#focus .turn { margin: 0; font-size: 0.85rem; color: var(--mute); }
-dialog#focus .close {
-  padding: var(--s1) var(--s3); border-radius: 8px; border: 1px solid rgb(246 236 214 / 0.16); background: transparent; color: var(--ink); font: inherit; cursor: pointer;
-}
+dialog#focus::backdrop { background: var(--sunken); }
+#focus-screen { width: min(100%, calc((100dvh - 120px) * 2)); border-radius: var(--r-1); }
+dialog#focus .turn { margin: 0; font-size: var(--t-small); color: var(--mute); }
 @media (orientation: landscape) { dialog#focus .turn { display: none; } }
 
-/* desktop: the case keeps the left half, the guide reads on the right */
+/* ---- a phone: the whole install line fits in its box -------------------- */
+@media (max-width: 420px) {
+  .install { align-items: center; padding-top: var(--s1); padding-bottom: var(--s1); }
+  .install code { white-space: normal; text-wrap: balance; font-size: var(--t-micro); line-height: 1.5; padding: var(--s05) 0; }
+}
+
+/* ---- a wide screen: the case keeps the left half, the guide reads on the right */
 @media (min-width: 960px) {
-  :root { --gutter: 48px; }
-  body { font-size: 18px; }
-  .wordmark { height: 78px; }
-  .lede { font-size: 1.25rem; }
-  .hero-copy { bottom: var(--s8); }
-  .note { bottom: var(--s8); }
-  #guide { display: grid; grid-template-columns: 1fr minmax(400px, 520px); column-gap: var(--s8); padding-right: var(--gutter); }
+  .wordmark { height: var(--px-hero-wide); }
+  .hero-copy, .note { bottom: var(--s8); }
+  #guide { display: grid; grid-template-columns: 1fr minmax(400px, var(--col)); column-gap: var(--s8); padding-right: var(--gutter); }
   .guide-screen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); padding: 0; }
   .guide-text { grid-column: 2; padding: 0; }
   .guide-intro { margin-top: 30svh; }
+  .focus-desk { display: inline-flex; margin-top: var(--s3); }
   .page { min-height: 66svh; }
-  .page h2 { height: 40px; }
-  #outro { margin-left: auto; margin-right: var(--gutter); max-width: 520px; padding-right: 0; }
+  .page h2 { height: var(--px-page-wide); }
+  .machine { min-height: 50svh; }
+  /* one left edge for the whole right column: the guide text and these sections */
+  #start, #inside, #outro { margin-left: auto; margin-right: var(--gutter); max-width: var(--col); padding-left: 0; padding-right: 0; }
+  #start > *, #inside > * { max-width: none; }
+
+  /* the dial: the twelve dots of four's screen, spelled out, under the case */
+  .dial {
+    display: block; position: fixed; z-index: 2; left: var(--gutter); bottom: var(--s6);
+    width: calc(100% - var(--col) - 2 * var(--gutter) - var(--s8));
+    opacity: 0; visibility: hidden;
+    transition: opacity var(--d-slow) var(--ease-out), visibility var(--d-slow) var(--ease-out);
+  }
+  .dial.on { opacity: 1; visibility: visible; }
+  .dial ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 var(--s15); }
+  .dial a { display: block; padding: var(--s1) 0; }
+  .dial [data-px] { display: block; height: var(--px-small); color: var(--mute); transition: color var(--d-base) var(--ease-out); }
+  .dial a:hover [data-px] { color: var(--ink); }
+  .dial a[aria-current="true"] [data-px] { color: var(--lit); }
+  /* one hairline that travels to the page on the screen */
+  .dial-mark {
+    display: block; position: absolute; left: 0; top: 0; height: 1px; width: 1px; background: var(--lit);
+    transform-origin: left; opacity: 0;
+    transition: transform var(--d-slow) var(--ease-in-out), opacity var(--d-base) var(--ease-out);
+  }
+  .dial-mark.on { opacity: 1; }
 }
+
+/* a narrower wide screen: the dial in two rows of six equal cells, like four's key footer;
+   below 1100 px the left column is too narrow for it and the screen's own dots do the job */
+@media (min-width: 960px) and (max-width: 1399px) {
+  .dial ol { display: grid; grid-template-columns: repeat(6, 1fr); justify-items: center; }
+}
+@media (min-width: 960px) and (max-width: 1099px) { .dial { display: none; } }
 
 /* reduced motion: no scrubbed assembly, the case simply sits there */
 .reduce #stage { height: 100svh; }
@@ -212,73 +247,3 @@ dialog#focus .close {
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
 }
-
-.focus-desk { display: none; }
-@media (min-width: 960px) { .focus-desk { display: inline-block; margin-top: var(--s3); } }
-
-/* the machines, inside the guide */
-.machines { max-width: var(--measure); padding: var(--s6) 0 var(--s6); border-top: 1px solid var(--rule); }
-.machines h3, #inside h3, #start h3 { font-size: 0.9375rem; font-weight: 500; letter-spacing: 0.01em; color: var(--mute); margin: var(--s6) 0 var(--s2); }
-.section-lede { margin: 0; color: var(--ink); text-wrap: pretty; }
-.machine { min-height: 40svh; padding: var(--s3) 0 var(--s4); }
-.machine h4 { height: 20px; margin: 0 0 var(--s2); }
-.machine h4 [data-px] { height: 100%; }
-.machine[aria-current="true"] h4 [data-px] { filter: drop-shadow(0 0 10px rgb(246 236 214 / 0.4)); }
-.machine p { margin: 0; text-wrap: pretty; }
-
-/* inside four: the path of a sound */
-#inside { position: relative; z-index: 2; padding: var(--s12) var(--gutter) var(--s3); }
-#inside > * { max-width: var(--measure); }
-.flow { list-style: none; margin: var(--s1) 0 0; padding: 0; display: grid; gap: 0; }
-.flow li { position: relative; display: grid; grid-template-columns: 9.5rem 1fr; gap: var(--s2); padding: var(--s1) 0 var(--s1) var(--s3); }
-.flow li::before {
-  content: ""; position: absolute; left: 4px; top: 0; bottom: 0; width: 1px; background: var(--rule);
-}
-.flow li::after {
-  content: ""; position: absolute; left: 1px; top: 15px; width: 7px; height: 7px; border-radius: 50%; background: var(--sweep-out); box-shadow: inset 0 0 0 1px var(--mute);
-}
-.flow li.per-track::after { background: var(--lit); box-shadow: 0 0 10px rgb(246 236 214 / 0.5); }
-.flow li:first-child::before { top: 15px; }
-.flow li:last-child::before { bottom: calc(100% - 20px); }
-.flow b { font-weight: 500; color: var(--cap); }
-.flow span { color: var(--ink); font-size: 0.9375rem; }
-.flow-note { color: var(--mute); font-size: 0.9375rem; margin: var(--s2) 0 0; text-wrap: pretty; }
-@media (min-width: 560px) { .flow li { grid-template-columns: 11rem 1fr; } }
-@media (min-width: 960px) {
-  #inside { margin-left: auto; margin-right: var(--gutter); max-width: 520px; padding-right: 0; }
-  #inside > * { max-width: none; }
-  .machine { min-height: 50svh; }
-}
-.made { margin-top: var(--s6) !important; padding-top: var(--s3); border-top: 1px solid var(--rule); color: var(--mute); font-size: var(--t-small); }
-/* the maker's mark: the ADL monogram in the screen's lit colour, the words muted */
-.maker { display: inline-flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; }
-.maker-mark { flex: none; width: 28px; height: 28px; color: var(--lit); }
-.maker:hover span { color: var(--cap); text-decoration: underline; }
-
-/* what four is for, and the install: right after the stage, beside the case */
-#start { position: relative; z-index: 2; padding: var(--s12) var(--gutter) var(--s4); }
-#start > * { max-width: var(--measure); }
-#start p { margin: 0 0 var(--s2); text-wrap: pretty; }
-#install { padding-top: var(--s8); }
-#install h3 { margin-top: var(--s6); }
-#install code:not(#install-line) { font: 500 0.85em ui-monospace, "SF Mono", Menlo, monospace; color: var(--cap); }
-.points { margin: var(--s3) 0 0; display: grid; gap: 0; }
-.points > div { padding: var(--s2) 0; border-top: 1px solid var(--rule); }
-.points > div:last-child { border-bottom: 1px solid var(--rule); }
-.points dt { font-weight: 500; color: var(--lit); }
-.points dd { margin: 4px 0 0; color: var(--ink); text-wrap: pretty; }
-.list { margin: 0 0 var(--s2); padding: 0; list-style: none; display: grid; gap: var(--s1); }
-.list li { position: relative; padding-left: var(--s3); text-wrap: pretty; }
-.list li::before { content: ""; position: absolute; left: 3px; top: 0.66em; width: 4px; height: 4px; border-radius: 50%; background: var(--mute); }
-/* the demo video, when there is one (index.html): 16:9, framed like the screen */
-.demo { margin: 0 0 var(--s12); }
-.demo iframe, .demo video {
-  display: block; width: 100%; aspect-ratio: 16 / 9; height: auto; border: 0; border-radius: 12px; background: #050506;
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06), 0 24px 40px -24px #000;
-}
-@media (min-width: 960px) {
-  #start { margin-left: auto; margin-right: var(--gutter); max-width: 520px; padding-right: 0; }
-  #start > * { max-width: none; }
-}
-/* a phone: the whole install line fits on one row */
-@media (max-width: 420px) { .install code { padding: 12px 14px; font-size: 0.75rem; } }

@@ -2,7 +2,7 @@ import { defineConfig, type Plugin } from "vite";
 
 // The case's chunk (three.js) is imported by the main script, so on a slow
 // link it would only start once that script has run. A modulepreload at the
-// end of the head starts it with the model.
+// end of the head starts it with the model, on a wide screen. The text face is preloaded too.
 function preloadCase(): Plugin {
   let base = "/";
   return {
@@ -14,9 +14,16 @@ function preloadCase(): Plugin {
     transformIndexHtml: {
       order: "post",
       handler(html, ctx) {
-        const chunk = Object.values(ctx.bundle ?? {}).find((c) => c.type === "chunk" && c.name === "four-device");
-        if (!chunk) return html;
-        return html.replace("</head>", `  <link rel="modulepreload" crossorigin href="${base}${chunk.fileName}">\n  </head>`);
+        const files = Object.values(ctx.bundle ?? {});
+        const chunk = files.find((c) => c.type === "chunk" && c.name === "four-device");
+        // the text face of the first screen (src/design/fonts.css), so the
+        // hero words paint once, in Hanken Grotesk
+        const font = files.find((c) => c.type === "asset" && /HankenGrotesk.*\.woff2$/.test(c.fileName));
+        let links = "";
+        if (font) links += `  <link rel="preload" as="font" type="font/woff2" crossorigin href="${base}${font.fileName}">\n`;
+        // a wide screen only: a phone starts the case after the first paint (src/main.ts)
+        if (chunk) links += `  <link rel="modulepreload" crossorigin media="(min-width: 960px)" href="${base}${chunk.fileName}">\n`;
+        return html.replace("</head>", `${links}  </head>`);
       },
     },
   };

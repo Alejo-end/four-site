@@ -1,4 +1,6 @@
-import "@fontsource-variable/hanken-grotesk";
+import "./design/fonts.css";
+import "./design/tokens.css";
+import "./design/components.css";
 import "./style.css";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -32,16 +34,14 @@ for (const p of PAGES) {
       (k) => `<div class="k" role="listitem"><span class="key">${k.key}</span><span class="word" data-px>${k.word}</span><span class="says">${k.says}</span></div>`,
     )
     .join("");
-  // the key by key detail opens on demand, so the guide reads as names and screens
+  // a page can take focus, so the dial can move a keyboard user to it
+  a.tabIndex = -1;
   a.innerHTML = `
     <h2><span data-px>${p.name}</span></h2>
     <p class="does">${p.does}</p>
-    <details class="keys">
-      <summary>Keys</summary>
-      <div class="footer" role="list" aria-label="Keys and encoders on ${p.name}">${keys}</div>
-      ${p.shift ? `<p class="shift">${p.shift}</p>` : ""}
-      ${p.picture ? `<p class="picture">${p.picture}</p>` : ""}
-    </details>`;
+    <div class="footer" role="list" aria-label="Keys and encoders on ${p.name}">${keys}</div>
+    ${p.shift ? `<p class="shift">${p.shift}</p>` : ""}
+    ${p.picture ? `<p class="picture">${p.picture}</p>` : ""}`;
   pagesEl.appendChild(a);
 }
 // the machines: each one shows its own screen while it is in view
@@ -61,10 +61,47 @@ for (const [list, host] of [[VOICES, "#voices"], [AUTOMATA, "#automata"]] as con
 const intro = document.querySelector(".guide-intro")!;
 const deskFocus = document.createElement("button");
 deskFocus.type = "button";
-deskFocus.className = "focus-btn focus-desk";
+deskFocus.className = "btn btn-small btn-secondary focus-btn focus-desk";
 deskFocus.textContent = "Focus on the screen";
 intro.appendChild(deskFocus);
+
+// the dial: the twelve dots in the top right of four's screen, spelled out as
+// the page names, in the order E1 walks them. It sits under the case on a wide
+// screen and takes you to a page. A phone shows the screen itself, dots and
+// all, above the text, so there it is left out
+const dial = document.createElement("nav");
+dial.className = "dial";
+dial.setAttribute("aria-label", "The twelve pages, in the order E1 walks them");
+dial.innerHTML = `<ol>${PAGES.map(
+  (p) => `<li><a href="#${p.id}" data-page="${p.id}"><span data-px>${p.name}</span></a></li>`,
+).join("")}</ol><span class="dial-mark" aria-hidden="true"></span>`;
+pixelize(dial);
+const dialMark = dial.querySelector<HTMLElement>(".dial-mark")!;
+const placeDial = () => {
+  // right after the guide, so the keyboard reaches it next to the pages it
+  // leads to. It is fixed, so its place in the page does not move it
+  if (desktop.matches) document.querySelector("#guide")!.after(dial);
+  else dial.remove();
+  moveMark();
+};
+function moveMark() {
+  const a = dial.querySelector<HTMLElement>('a[aria-current="true"]');
+  if (!a || !desktop.matches) return dialMark.classList.remove("on");
+  const d = dial.getBoundingClientRect();
+  const r = a.getBoundingClientRect();
+  dialMark.style.transform = `translate(${r.left - d.left}px, ${r.bottom - d.top}px) scaleX(${r.width})`;
+  dialMark.classList.add("on");
+}
+function dialTo(id: string | null) {
+  dial.querySelectorAll("a").forEach((a) => {
+    if (a.dataset.page === id) a.setAttribute("aria-current", "true");
+    else a.removeAttribute("aria-current");
+  });
+  moveMark();
+}
 pixelize();
+placeDial();
+addEventListener("resize", moveMark);
 
 // ---- the screen and the case ---------------------------------------------
 const screen = document.querySelector<FourScreen>("#screen")!;
@@ -73,7 +110,13 @@ const screen = document.querySelector<FourScreen>("#screen")!;
 // element is defined its progress and shift wait here (a property set on the
 // element before then would hide the class's own setter).
 const deviceEl = document.querySelector<HTMLElement>("four-device")!;
-deviceEl.addEventListener("nowebgl", () => document.documentElement.classList.add("no-webgl"));
+// the still of the case stands in without WebGL. It loads only then
+const noWebgl = () => {
+  const poster = document.querySelector<HTMLImageElement>(".poster")!;
+  poster.src ||= poster.dataset.src!;
+  document.documentElement.classList.add("no-webgl");
+};
+deviceEl.addEventListener("nowebgl", noWebgl);
 let device: FourDevice | null = null;
 const want = { progress: 0, shift: 0 };
 const setProgress = (v: number) => {
@@ -84,9 +127,13 @@ const setShift = (v: number) => {
   want.shift = v;
   if (device) device.shift = v;
 };
-// the chunk is preloaded from the page's head (vite.config.ts). If it cannot
-// load, the poster stands in for the case, as without WebGL
-const deviceReady = import("./four-device")
+// On a wide screen the chunk is preloaded from the page's head (vite.config.ts).
+// On a phone it starts after the first paint, so the words come first on a slow
+// link. If it cannot load, the poster stands in for the case, as without WebGL
+const afterPaint = () =>
+  desktop.matches ? Promise.resolve() : new Promise<void>((r) => requestAnimationFrame(() => setTimeout(r, 0)));
+const deviceReady = afterPaint()
+  .then(() => import("./four-device"))
   .then(async () => {
     await customElements.whenDefined("four-device");
     device = deviceEl as FourDevice;
@@ -95,14 +142,15 @@ const deviceReady = import("./four-device")
     device.shift = want.shift;
     return device.ready;
   })
-  .catch(() => document.documentElement.classList.add("no-webgl"));
+  .catch(noWebgl);
 screen.addEventListener("frame", () => device?.screenChanged());
 
 // ---- smooth scroll -------------------------------------------------------
+let lenis: Lenis | null = null;
 if (!reduce) {
-  const lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 0.9 });
+  lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 0.9 });
   lenis.on("scroll", ScrollTrigger.update);
-  gsap.ticker.add((t) => lenis.raf(t * 1000));
+  gsap.ticker.add((t) => lenis!.raf(t * 1000));
   gsap.ticker.lagSmoothing(0);
 }
 
@@ -183,6 +231,7 @@ const io = new IntersectionObserver(
       activePage?.removeAttribute("aria-current");
       activePage = el;
       el.setAttribute("aria-current", "true");
+      dialTo(el.classList.contains("page") ? el.id : null);
       const clips = el.dataset.clips!.split(" ");
       screen.setPlaylist(clips)?.then(() => screen.play(), () => {});
       focusScreen.setPlaylist(clips)?.catch(() => {});
@@ -253,6 +302,29 @@ const nearGuide = new IntersectionObserver(
   { rootMargin: "150% 0px" },
 );
 nearGuide.observe(document.querySelector("#guide")!);
-desktop.addEventListener("change", () => ScrollTrigger.refresh());
-// an open or closed key list changes the height of the guide
-pagesEl.addEventListener("toggle", () => ScrollTrigger.refresh(), true);
+desktop.addEventListener("change", () => {
+  placeDial();
+  ScrollTrigger.refresh();
+});
+// on a wide screen the dial shows while the twelve pages are read
+ScrollTrigger.create({
+  trigger: "#pages",
+  start: "top 70%",
+  end: "bottom 50%",
+  onToggle: (st) => {
+    dial.classList.toggle("on", st.isActive);
+    requestAnimationFrame(moveMark);
+  },
+});
+// a page name in the dial brings that page beside the case
+dial.addEventListener("click", (e) => {
+  const a = (e.target as HTMLElement).closest<HTMLAnchorElement>("a[data-page]");
+  if (!a) return;
+  e.preventDefault();
+  const page = document.getElementById(a.dataset.page!)!;
+  const y = page.getBoundingClientRect().top + scrollY - innerHeight * 0.3;
+  if (lenis) lenis.scrollTo(y, { duration: 1.1 });
+  else scrollTo({ top: y });
+  history.replaceState(null, "", `#${page.id}`);
+  page.focus({ preventScroll: true });
+});

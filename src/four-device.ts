@@ -748,9 +748,15 @@ export class FourDevice extends HTMLElement {
     const hFov = 2 * Math.atan(Math.tan(vFov / 2) * this.camera.aspect);
     const portrait = this.camera.aspect < 1;
     const room = portrait ? 1.16 : 1.25;
-    // the case comes closer as its screen lights, and again beside the guide
-    // (there only as far as its whole width still fits the left half)
-    const closer = Math.max((portrait ? 0.04 : 0.2) * on * (1 - this.shiftNow), 0.12 * this.shiftNow);
+    // the case comes closer as its screen lights; beside the guide it steps
+    // back until its whole width fits the left column (the page less the
+    // 520 px guide, its 64 px gap and two 48 px gutters). Leaning beside the
+    // guide, the case is about 0.68 of the view height wide at room distance
+    const pr = this.renderer.getPixelRatio();
+    const cssW = this.renderer.domElement.width / pr;
+    const cssH = this.renderer.domElement.height / pr;
+    const fitSide = Math.min(0.95, (0.95 * Math.max(cssW - 680, 200)) / (0.68 * cssH));
+    const closer = (portrait ? 0.04 : 0.2) * on * (1 - this.shiftNow) + (1 - 1 / fitSide) * this.shiftNow;
     const dist = ((fit * room) / Math.sin(Math.min(vFov, hFov) / 2)) * (1 - closer);
     this.camera.position.set(0, 0, dist);
     this.camera.lookAt(0, 0, 0);
@@ -763,7 +769,10 @@ export class FourDevice extends HTMLElement {
     const w = this.renderer.domElement.width;
     const h = this.renderer.domElement.height;
     const room2 = 1 - easeInOut(clamp(asm * 1.6));
-    const offX = w * 0.24 * this.shiftNow - (portrait ? 0 : w * 0.13 * room2);
+    // beside the guide the case centres on the left column, the same centre
+    // as the page dial under it: half of the 520 px reading column and its 64 px gap
+    const side = ((520 + 64) / 2) * this.renderer.getPixelRatio();
+    const offX = side * this.shiftNow - (portrait ? 0 : w * 0.13 * room2);
     const offY = portrait ? h * 0.13 * room2 : 0;
     if (Math.abs(offX) > 0.5 || Math.abs(offY) > 0.5) this.camera.setViewOffset(w, h, offX, offY, w, h);
     else this.camera.clearViewOffset();
