@@ -94,6 +94,8 @@ main .h3 { margin: var(--s6) 0 var(--s2); }
 .track-spec dt { color: var(--mute); font-family: var(--font-mono); }
 .track-spec dd { margin: 0; color: var(--ink-2); }
 .tracks audio { width: 100%; margin-top: var(--s1); color-scheme: dark; }
+.track-dl { justify-self: start; font-size: var(--t-small); }
+.tracks-all { margin-top: var(--s3); }
 .install { max-width: none; margin: var(--s3) 0; } /* site exception: the install line fills the column; a book modifier would replace it */
 #install-line { color: var(--ink); }
 #install-line span { white-space: nowrap; }
