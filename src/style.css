@@ -89,7 +89,10 @@ main .h3 { margin: var(--s6) 0 var(--s2); }
 .tracks { list-style: none; margin: var(--s3) 0 0; padding: 0; display: grid; gap: var(--s3); }
 .tracks li { display: grid; gap: var(--s05); padding-top: var(--s3); border-top: var(--stroke-hairline) solid var(--rule); }
 .track-name { color: var(--ink); font-weight: var(--w-medium); }
-.track-uses { color: var(--mute); font-size: var(--t-small); }
+.track-spec { display: grid; grid-template-columns: max-content 1fr; column-gap: var(--s2); row-gap: var(--s05); margin: var(--s05) 0 0; font-size: var(--t-small); }
+.track-spec > div { display: contents; }
+.track-spec dt { color: var(--mute); font-family: var(--font-mono); }
+.track-spec dd { margin: 0; color: var(--ink-2); }
 .tracks audio { width: 100%; margin-top: var(--s1); color-scheme: dark; }
 .install { max-width: none; margin: var(--s3) 0; } /* site exception: the install line fills the column; a book modifier would replace it */
 #install-line { color: var(--ink); }
