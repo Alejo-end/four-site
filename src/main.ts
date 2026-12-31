@@ -270,6 +270,30 @@ const closeFocus = () => {
 dialog.querySelector(".close")!.addEventListener("click", closeFocus);
 dialog.addEventListener("cancel", closeFocus);
 
+// ---- the monogram at the top --------------------------------------------
+// Four presses within two seconds open it in 3D. The code loads only then.
+const adl = document.querySelector<HTMLElement>(".adl")!;
+let presses: number[] = [];
+let adlOpen = false;
+const press = () => {
+  const now = performance.now();
+  presses = presses.filter((t) => now - t < 2000);
+  presses.push(now);
+  if (presses.length < 4 || adlOpen) return;
+  presses = [];
+  adlOpen = true;
+  const closed = () => (adlOpen = false);
+  import("./adl-egg")
+    .then((m) => m.openEgg(adl, { lock: () => lenis?.stop(), unlock: () => lenis?.start(), closed }) || closed())
+    .catch(closed);
+};
+adl.addEventListener("click", press);
+adl.addEventListener("keydown", (e) => {
+  if ((e.key !== "Enter" && e.key !== " ") || e.repeat) return;
+  e.preventDefault();
+  press();
+});
+
 // ---- install line --------------------------------------------------------
 const copy = document.querySelector<HTMLButtonElement>("#copy")!;
 copy.addEventListener("click", async () => {
