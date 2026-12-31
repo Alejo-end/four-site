@@ -2,6 +2,7 @@ import "./design/fonts.css";
 import "./design/tokens.css";
 import "./design/components.css";
 import "./style.css";
+import "./adl.css";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
@@ -10,6 +11,7 @@ import { FourScreen } from "./four-screen";
 import type { FourDevice } from "./four-device";
 import { PAGES, VOICES, AUTOMATA } from "./pages";
 import { pixelize } from "./pixelfont";
+import { adlPress } from "./adl-press";
 
 gsap.registerPlugin(ScrollTrigger);
 // a phone's address bar shows and hides as you scroll: do not recompute every trigger for it
@@ -271,28 +273,8 @@ dialog.querySelector(".close")!.addEventListener("click", closeFocus);
 dialog.addEventListener("cancel", closeFocus);
 
 // ---- the monogram at the top --------------------------------------------
-// Four presses within two seconds open it in 3D. The code loads only then.
-const adl = document.querySelector<HTMLElement>(".adl")!;
-let presses: number[] = [];
-let adlOpen = false;
-const press = () => {
-  const now = performance.now();
-  presses = presses.filter((t) => now - t < 2000);
-  presses.push(now);
-  if (presses.length < 4 || adlOpen) return;
-  presses = [];
-  adlOpen = true;
-  const closed = () => (adlOpen = false);
-  import("./adl-egg")
-    .then((m) => m.openEgg(adl, { lock: () => lenis?.stop(), unlock: () => lenis?.start(), closed }) || closed())
-    .catch(closed);
-};
-adl.addEventListener("click", press);
-adl.addEventListener("keydown", (e) => {
-  if ((e.key !== "Enter" && e.key !== " ") || e.repeat) return;
-  e.preventDefault();
-  press();
-});
+// Four quick presses open it in 3D (src/adl-press.ts). The code loads only then.
+adlPress(document.querySelector<HTMLElement>(".adl")!, { lock: () => lenis?.stop(), unlock: () => lenis?.start() });
 
 // ---- install line --------------------------------------------------------
 const copy = document.querySelector<HTMLButtonElement>("#copy")!;
